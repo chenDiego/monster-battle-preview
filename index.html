@@ -1107,8 +1107,14 @@ function triggerEvent(kind) {
 // =========================================================================
 // LIVE DIRECT PUBLIC COMMENTS (Zero Login, Instant Sync via TextDB CORS API)
 // =========================================================================
+function toAsciiJson(obj) {
+  return JSON.stringify(obj).replace(/[\u007F-\uFFFF]/g, ch =>
+    "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0")
+  );
+}
+
 async function readCloudComments() {
-  const res = await fetch(`${COMMENT_API}?t=${Date.now()}`, { cache: "no-store" });
+  const res = await fetch(COMMENT_API, { cache: "no-store" });
   if (!res.ok) throw new Error("HTTP " + res.status);
   const raw = (await res.text()).trim();
   if (!raw) return [];
@@ -1120,8 +1126,8 @@ async function writeCloudComments(list) {
   const trimmed = list.slice(0, 120);
   const res = await fetch(COMMENT_API, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify({ comments: trimmed })
+    headers: { "Content-Type": "text/plain" },
+    body: toAsciiJson({ comments: trimmed })
   });
   if (!res.ok) throw new Error("HTTP " + res.status);
   return trimmed;

@@ -654,8 +654,8 @@
       <!-- Pane 4: Team Comment Section -->
       <div class="card tab-pane" id="pane-comments">
         <div class="card-title">
-          <span>💬 組員審核評論區（公開同步＋LINE 快速複製）</span>
-          <button class="btn" style="padding:4px 10px;font-size:12px" id="btnRefreshComments">🔄 重新整理全組留言</button>
+          <span>💬 組員公開評論區（免登入・即時更新）</span>
+          <button class="btn" style="padding:4px 10px;font-size:12px" id="btnRefreshComments">🔄 重新整理</button>
         </div>
 
         <div class="comment-form">
@@ -669,21 +669,22 @@
             <button class="chip" data-ctag="⚖️ 技能／平衡建議">⚖️ 技能／平衡建議</button>
             <button class="chip" data-ctag="🎨 屬性／特性疑問">🎨 屬性／特性疑問</button>
           </div>
-          <textarea id="cmtBody" placeholder="寫下對這個角色技能池、屬性、特性或動畫特效的看法（例：巨刃斬三段斬很帥！建議奶貓意念頭錘再加一點紫光）"></textarea>
+          <textarea id="cmtBody" placeholder="寫下對這個角色技能池、屬性、特性或動畫特效的看法…"></textarea>
           <div class="comment-actions">
             <div class="chip-row">
-              <button class="btn primary" id="btnPubGithub">☁️ 公開發表給全組（GitHub 一鍵送出）</button>
-              <button class="btn gold" id="btnSaveLocal">📝 先存本機留言</button>
-              <button class="btn" id="btnCopyLine">📋 複製貼到 LINE</button>
+              <button class="btn primary" id="btnPublishComment">🚀 公開發表留言</button>
+              <button class="btn" id="btnCopyLine">📋 複製給 LINE</button>
             </div>
-            <span style="font-size:11px;color:var(--muted)">公開發表後約 3 秒按「重新整理」全組都能看到</span>
+            <span style="font-size:11px;color:var(--muted)" id="cmtSyncStatus">🟢 雲端即時同步中（每 20 秒自動更新）</span>
           </div>
         </div>
 
         <div class="filter-bar" style="margin-bottom:10px">
-          <button class="chip active" data-cfilter="ALL">全部留言</button>
-          <button class="chip" data-cfilter="PUBLIC">☁️ 全組公開留言 (<span id="pubCount">0</span>)</button>
-          <button class="chip" data-cfilter="LOCAL">📝 我的本機暫存 (<span id="locCount">0</span>)</button>
+          <button class="chip active" data-cfilter="ALL">全部 (<span id="allCmtCount">0</span>)</button>
+          <button class="chip" data-cfilter="✅ 確認沒問題">✅ 沒問題</button>
+          <button class="chip" data-cfilter="🎬 動畫微調建議">🎬 動畫</button>
+          <button class="chip" data-cfilter="⚖️ 技能／平衡建議">⚖️ 技能平衡</button>
+          <button class="chip" data-cfilter="🎨 屬性／特性疑問">🎨 屬性特性</button>
         </div>
         <div class="comment-list" id="commentList">
           <div class="c-empty">正在載入全組公開留言…</div>
@@ -772,7 +773,15 @@
 <div class="toast" id="toast">已複製！</div>
 
 <script>
-const GITHUB_REPO = "chenDiego/monster-battle-preview";
+const COMMENT_API = "https://textdb.dev/api/data/mb-preview-comments-7f3a9d2e-4c8b-41f0-b6e2-9a1d5c8e3f4b";
+const CLIENT_TOKEN = (() => {
+  let tok = localStorage.getItem("mb_client_token_v1");
+  if (!tok) {
+    tok = "u-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    localStorage.setItem("mb_client_token_v1", tok);
+  }
+  return tok;
+})();
 const MONSTERS = [{"idx": 1, "id": "MilkBaby", "display": "奶娃", "type": "Normal", "type2": "Steel", "flying": false, "hp": 110, "maxHp": 185, "attack": 105, "defense": 105, "spAtk": 55, "spDef": 85, "speed": 95, "total": 555, "ability": "Good as Gold（黃金之軀）", "abilityDesc": "不受變化招式影響", "moves": ["Iron Head", "Bond Strike", "Velocity", "Iron Wall"], "portrait": "assets/portraits/MilkBaby.webp"}, {"idx": 2, "id": "MilkEgg", "display": "奶蛋", "type": "Grass", "type2": "Poison", "flying": false, "hp": 100, "maxHp": 175, "attack": 65, "defense": 90, "spAtk": 120, "spDef": 100, "speed": 70, "total": 545, "ability": "Regenerate（再生力）", "abilityDesc": "退回隊伍時回復最大生命值的 1/3", "moves": ["Giga Drain", "Sludge Bomb", "Leech Seed", "Bad Poison"], "portrait": "assets/portraits/MilkEgg.png"}, {"idx": 3, "id": "LittleMilkBaby", "display": "小奶娃", "type": "Fairy", "type2": "Flying", "flying": true, "hp": 95, "maxHp": 170, "attack": 55, "defense": 85, "spAtk": 115, "spDef": 100, "speed": 105, "total": 555, "ability": "Prankster（惡作劇之心）", "abilityDesc": "變化招式優先度加一", "moves": ["Moon Power", "Air Slash", "Tailwind", "Roost"], "portrait": "assets/portraits/LittleMilkBaby.png"}, {"idx": 4, "id": "MilkMouse", "display": "奶鼠", "type": "Normal", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 120, "defense": 90, "spAtk": 55, "spDef": 90, "speed": 120, "total": 570, "ability": "Technician（技術高手）", "abilityDesc": "招式威力 60 以下時，威力變為 1.5 倍", "moves": ["Bulldoze", "Double Hit", "Heavy Gallop", "Spikes"], "portrait": "assets/portraits/MilkMouse.png"}, {"idx": 5, "id": "MilkBean", "display": "奶豆", "type": "Grass", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 58, "defense": 82, "spAtk": 102, "spDef": 96, "speed": 72, "total": 505, "ability": "Leftovers（吃剩的東西）", "abilityDesc": "每回合回復最大生命值的 1/16", "moves": ["Earth Pulse", "Energy Sphere", "Synthesis", "Yawn"], "portrait": "assets/portraits/MilkBean.png"}, {"idx": 6, "id": "MilkDog", "display": "奶狗", "type": "Fire", "type2": "Dark", "flying": false, "hp": 105, "maxHp": 180, "attack": 115, "defense": 95, "spAtk": 70, "spDef": 90, "speed": 100, "total": 575, "ability": "Intimidate（威嚇）", "abilityDesc": "出場時使對手攻擊下降一階", "moves": ["Blazing Charge", "Knock Away", "Parting Words", "Will Flame"], "portrait": "assets/portraits/MilkDog.png"}, {"idx": 7, "id": "MilkChicken", "display": "奶雞", "type": "Flying", "type2": "Electric", "flying": true, "hp": 82, "maxHp": 157, "attack": 58, "defense": 78, "spAtk": 106, "spDef": 82, "speed": 104, "total": 510, "ability": "疾風之翼", "abilityDesc": "滿血時飛行屬性招式優先度加一", "moves": ["Hurricane", "Air Slash", "Thunder Arc", "Roost"], "portrait": "assets/portraits/MilkChicken.png"}, {"idx": 8, "id": "MilkPowder", "display": "奶粉", "type": "Ice", "type2": "Rock", "flying": false, "hp": 115, "maxHp": 190, "attack": 55, "defense": 118, "spAtk": 130, "spDef": 110, "speed": 82, "total": 610, "ability": "耐熱", "abilityDesc": "受到火屬性招式時，威力減半", "moves": ["Ice Ray", "Whiteout", "Gem Beam", "Hidden Rocks"], "portrait": "assets/portraits/MilkPowder.png"}, {"idx": 9, "id": "MilkCat", "display": "奶貓", "type": "Psychic", "type2": "Fighting", "flying": false, "hp": 85, "maxHp": 160, "attack": 102, "defense": 80, "spAtk": 58, "spDef": 85, "speed": 90, "total": 500, "ability": "撒嬌", "abilityDesc": "出場時使對手特攻下降一階", "moves": ["Mind Headbutt", "Siphon Punch", "Opening Clap", "Bulk Up"], "portrait": "assets/portraits/MilkCat.png"}, {"idx": 10, "id": "MilkPile", "display": "奶屎", "type": "Poison", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 60, "defense": 130, "spAtk": 95, "spDef": 125, "speed": 45, "total": 550, "ability": "張光樂", "abilityDesc": "瀕死時能復活隊伍中的張光樂", "moves": ["Bad Poison", "Earth Pulse", "Recover", "Parting Gift"], "portrait": "assets/portraits/MilkPile.png"}, {"idx": 11, "id": "SoyMilk", "display": "豆奶", "type": "Water", "type2": "Fairy", "flying": false, "hp": 72, "maxHp": 147, "attack": 55, "defense": 68, "spAtk": 95, "spDef": 90, "speed": 75, "total": 455, "ability": "迷人之軀", "abilityDesc": "被接觸招式命中時，攻擊方有 1/3 機率陷入著迷", "moves": ["Tidal Sweep", "Moon Power", "Ice Ray", "Rain Call"], "portrait": "assets/portraits/SoyMilk.png"}, {"idx": 12, "id": "MilkRabbit", "display": "奶兔", "type": "Fighting", "type2": "Dark", "flying": false, "hp": 80, "maxHp": 155, "attack": 110, "defense": 75, "spAtk": 55, "spDef": 80, "speed": 120, "total": 520, "ability": "自由者", "abilityDesc": "使出招式時變為該招式的屬性", "moves": ["High Jump Kick", "Ambush", "Knock Away", "Bulk Up"], "portrait": "assets/portraits/MilkRabbit.png"}, {"idx": 13, "id": "MilkFish", "display": "奶魚", "type": "Water", "type2": "Dragon", "flying": false, "hp": 85, "maxHp": 160, "attack": 92, "defense": 70, "spAtk": 55, "spDef": 73, "speed": 85, "total": 460, "ability": "適應力", "abilityDesc": "屬性一致加成變為 2 倍", "moves": ["Liquidation", "Dragon Rampage", "Water Dash", "Dragon Dance"], "portrait": "assets/portraits/MilkFish.png"}, {"idx": 14, "id": "MilkTea", "display": "奶茶", "type": "Water", "type2": "Ghost", "flying": false, "hp": 85, "maxHp": 160, "attack": 55, "defense": 80, "spAtk": 115, "spDef": 105, "speed": 85, "total": 525, "ability": "悠遊自如", "abilityDesc": "雨天速度變為兩倍", "moves": ["Water Cannon", "Shadow Sphere", "Rain Call", "Destiny Link"], "portrait": "assets/portraits/MilkTea.png"}, {"idx": 15, "id": "MilkBottle", "display": "奶瓶", "type": "Steel", "type2": "", "flying": false, "hp": 88, "maxHp": 163, "attack": 72, "defense": 130, "spAtk": 55, "spDef": 105, "speed": 60, "total": 510, "ability": "持久力", "abilityDesc": "受到攻擊時防禦上升一階", "moves": ["Body Press", "Iron Head", "Iron Wall", "Guard"], "portrait": "assets/portraits/MilkBottle.png"}, {"idx": 16, "id": "SigmaMilkBaby", "display": "Sigma奶娃", "type": "Fighting", "type2": "Steel", "flying": false, "hp": 100, "maxHp": 175, "attack": 120, "defense": 95, "spAtk": 55, "spDef": 85, "speed": 70, "total": 525, "ability": "鐵拳", "abilityDesc": "接觸招式威力變為 1.3 倍", "moves": ["Siphon Punch", "Close Combat", "Bullet Fist", "Sword Dance"], "portrait": "assets/portraits/SigmaMilkBaby.png"}, {"idx": 17, "id": "ZhangGuangLe", "display": "張光樂", "type": "Steel", "type2": "Fairy", "flying": false, "hp": 105, "maxHp": 180, "attack": 110, "defense": 98, "spAtk": 75, "spDef": 92, "speed": 95, "total": 575, "ability": "馬子狗", "abilityDesc": "出招時有 1/4 機率無法出招", "moves": ["Giant Blade", "Play Rough", "Coax", "Recover"], "portrait": ""}, {"idx": 18, "id": "JapanPerson", "display": "日本人", "type": "Fire", "type2": "Fighting", "flying": false, "hp": 85, "maxHp": 160, "attack": 110, "defense": 75, "spAtk": 65, "spDef": 75, "speed": 115, "total": 525, "ability": "不及格 ＋ 血統之力", "abilityDesc": "生命值降到 60 以下時速度上升一階；對原住民的傷害變為 1.2 倍", "moves": ["Blazing Charge", "Close Combat", "Siphon Punch", "Endure"], "portrait": ""}, {"idx": 19, "id": "IndigenousPerson", "display": "原住民", "type": "Grass", "type2": "Rock", "flying": false, "hp": 92, "maxHp": 167, "attack": 60, "defense": 85, "spAtk": 118, "spDef": 85, "speed": 115, "total": 555, "ability": "賭狗 ＋ 血統之力", "abilityDesc": "出招時各有 1/2 機率使威力變為 2/3 或 1.5 倍；對漢人角色的傷害變為 1.2 倍", "moves": ["Leaf Tempest", "Energy Sphere", "Gem Beam", "Synthesis"], "portrait": ""}, {"idx": 20, "id": "WangYouBin", "display": "王宥斌", "type": "Water", "type2": "Dark", "flying": false, "hp": 100, "maxHp": 175, "attack": 115, "defense": 105, "spAtk": 60, "spDef": 95, "speed": 115, "total": 590, "ability": "色之力 ＋ 血統之力", "abilityDesc": "遇到人形角色時速度上升一階，遇到奶系列時速度下降一階；對日本人的傷害變為 1.2 倍", "moves": ["Liquidation", "Foul Play", "Water Dash", "Taunt"], "portrait": ""}, {"idx": 21, "id": "ZhangYi", "display": "張奕", "type": "Electric", "type2": "Flying", "flying": true, "hp": 78, "maxHp": 153, "attack": 102, "defense": 78, "spAtk": 74, "spDef": 73, "speed": 105, "total": 510, "ability": "電氣製造者", "abilityDesc": "出場時開啟電氣場地", "moves": ["Wild Volt", "Brave Dive", "Volt Relay", "Thunder Wave"], "portrait": ""}];
 const MOVES = [{"idx": 1, "id": "Velocity", "display": "神速", "type": "Normal", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 2, "contact": true, "effects": "", "desc": "優先度 +2", "exclusiveTo": "MilkBaby", "exclusiveOwner": "奶娃", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 2, "id": "Bond Strike", "display": "報恩", "type": "Normal", "category": "attack", "style": "physical", "power": 95, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "固定威力一般系物攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 3, "id": "Double Hit", "display": "二連擊", "type": "Normal", "category": "attack", "style": "physical", "power": 35, "accuracy": 95, "priority": 0, "contact": true, "effects": "double", "desc": "連續打擊兩次（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 4, "id": "Guard", "display": "守住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "guard", "desc": "本回合抵擋對手招式；連續使用時成功率遞減", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 5, "id": "Yawn", "display": "哈欠", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "yawn", "desc": "對手若留場，在下一回合結束時睡眠", "exclusiveTo": "MilkBean", "exclusiveOwner": "奶豆", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 6, "id": "Recover", "display": "自我再生", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "recover", "desc": "回復一半最大生命值", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 7, "id": "Sword Dance", "display": "劍舞", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:2", "desc": "物攻提高兩階", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 8, "id": "Endure", "display": "挺住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "endure", "desc": "本回合招式傷害最多讓自己剩下 1 點生命值", "exclusiveTo": "JapanPerson", "exclusiveOwner": "日本人", "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 9, "id": "Blazing Charge", "display": "閃焰衝鋒", "type": "Fire", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3;burn:10", "desc": "反傷為實際傷害的 1/3，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層紅金炎龍彗星尾流＋星爆炎環＋震屏"}, {"idx": 10, "id": "Will Flame", "display": "鬼火", "type": "Fire", "category": "status", "style": "", "power": 0, "accuracy": 85, "priority": 0, "contact": false, "effects": "burn:100", "desc": "灼傷對手", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 11, "id": "Water Cannon", "display": "水炮", "type": "Water", "category": "attack", "style": "special", "power": 110, "accuracy": 80, "priority": 0, "contact": false, "effects": "", "desc": "高威力水系特攻", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋雙核高壓水砲光束＋5層白沫浪環＋星爆大爆裂＋震屏"}, {"idx": 12, "id": "Tidal Sweep", "display": "衝浪", "type": "Water", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "穩定高威力水系特攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→5層滾湧白沫水波弧→水爆星環"}, {"idx": 13, "id": "Liquidation", "display": "水流裂破", "type": "Water", "category": "attack", "style": "physical", "power": 85, "accuracy": 100, "priority": 0, "contact": true, "effects": "target_defense:-1:20", "desc": "20% 降低物防一階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→水色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 14, "id": "Water Dash", "display": "水流噴射", "type": "Water", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 15, "id": "Rain Call", "display": "求雨", "type": "Water", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rain", "desc": "下雨 5 回合，水系增強、火系減弱", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐斜雨＋藍濾鏡）"}, {"idx": 16, "id": "Thunder Arc", "display": "十萬伏特", "type": "Electric", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "paralysis:10", "desc": "10% 麻痺", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 17, "id": "Volt Relay", "display": "伏特替換", "type": "Electric", "category": "attack", "style": "special", "power": 70, "accuracy": 100, "priority": 0, "contact": false, "effects": "pivot", "desc": "命中並造成傷害後換上可出戰的後備", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 18, "id": "Wild Volt", "display": "瘋狂伏特", "type": "Electric", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "反傷為實際傷害的 1/4", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→電色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 19, "id": "Thunder Wave", "display": "電磁波", "type": "Electric", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "paralysis:100", "desc": "麻痺對手", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 20, "id": "Leaf Tempest", "display": "飛葉風暴", "type": "Grass", "category": "attack", "style": "special", "power": 130, "accuracy": 90, "priority": 0, "contact": false, "effects": "self_special_attack:-2", "desc": "使用後自身特攻下降 2 階", "exclusiveTo": "IndigenousPerson", "exclusiveOwner": "原住民", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋14片高速旋舞翡翠利葉風暴＋星爆大爆裂＋震屏"}, {"idx": 21, "id": "Energy Sphere", "display": "能量球", "type": "Grass", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層草色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 22, "id": "Giga Drain", "display": "終極吸取", "type": "Grass", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "drain:2", "desc": "回復實際傷害的一半", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 23, "id": "Leech Seed", "display": "寄生種子", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "seed", "desc": "每回合吸取對手最大生命值的 1/8；草系免疫", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 24, "id": "Synthesis", "display": "光合作用", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "synthesis", "desc": "回復一半生命值，雨天回復四分之一", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 25, "id": "Ice Ray", "display": "冰凍光束", "type": "Ice", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→三層極寒光束＋6枚菱形冰晶→冰爆星環"}, {"idx": 26, "id": "Whiteout", "display": "暴風雪", "type": "Ice", "category": "attack", "style": "special", "power": 110, "accuracy": 75, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋三層暴雪寒冰光束＋12枚旋飛冰晶＋大爆裂＋震屏"}, {"idx": 27, "id": "Close Combat", "display": "近身戰", "type": "Fighting", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "self_defense:-1;self_special_defense:-1", "desc": "使用後自身防禦與特防各下降 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層格鬥色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 28, "id": "Siphon Punch", "display": "吸取拳", "type": "Fighting", "category": "attack", "style": "physical", "power": 75, "accuracy": 100, "priority": 0, "contact": true, "effects": "drain:2", "desc": "回復實際傷害的 1/2", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 29, "id": "Opening Clap", "display": "擊掌奇襲", "type": "Fighting", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 3, "contact": true, "effects": "opening;flinch:100", "desc": "只限上場首回合，優先度 +3 並使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 30, "id": "High Jump Kick", "display": "飛膝踢", "type": "Fighting", "category": "attack", "style": "physical", "power": 130, "accuracy": 90, "priority": 0, "contact": true, "effects": "crash", "desc": "未命中或被守住時損失一半最大生命值", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "animStyle": "HighJumpKick", "animDesc": "專屬：高拋物線跳躍＋3層空中殘影＋10射線星爆（踢空撞地裂痕＋雙紅圈＋震屏）"}, {"idx": 31, "id": "Body Press", "display": "撲擊", "type": "Fighting", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "defense_attack", "desc": "用自身物防計算攻擊", "exclusiveTo": "MilkBottle", "exclusiveOwner": "奶瓶", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 32, "id": "Bulk Up", "display": "健美", "type": "Fighting", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_defense:1", "desc": "物攻與物防各提升 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 33, "id": "Sludge Bomb", "display": "污泥炸彈", "type": "Poison", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "poison:30", "desc": "30% 中毒", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Ranged", "animDesc": "聚能吸光→6層毒色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 34, "id": "Bad Poison", "display": "劇毒", "type": "Poison", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "toxic:100", "desc": "使對手劇毒；毒系使用時必中", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 35, "id": "Earth Pulse", "display": "大地之力", "type": "Ground", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 36, "id": "Heavy Gallop", "display": "十萬馬力", "type": "Ground", "category": "attack", "style": "physical", "power": 95, "accuracy": 95, "priority": 0, "contact": true, "effects": "", "desc": "高威力地面物攻", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→地面色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 37, "id": "Bulldoze", "display": "重踏", "type": "Ground", "category": "attack", "style": "physical", "power": 60, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_speed:-1", "desc": "降低對手速度一階（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 38, "id": "Spikes", "display": "撒菱", "type": "Ground", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "spikes", "desc": "在對手場地佈下撒菱，最多 3 層", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下銀色尖刺）"}, {"idx": 39, "id": "Brave Dive", "display": "勇鳥猛攻", "type": "Flying", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3", "desc": "反傷為實際傷害的 1/3", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋4層狂風氣旋環＋星爆大爆裂＋震屏"}, {"idx": 40, "id": "Hurricane", "display": "暴風", "type": "Flying", "category": "attack", "style": "special", "power": 110, "accuracy": 75, "priority": 0, "contact": false, "effects": "rain_hit;confuse:30", "desc": "雨天必中，30% 混亂", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋4層狂風氣旋環＋星爆大爆裂＋震屏"}, {"idx": 41, "id": "Air Slash", "display": "空氣斬", "type": "Flying", "category": "attack", "style": "special", "power": 75, "accuracy": 95, "priority": 0, "contact": false, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 42, "id": "Tailwind", "display": "順風", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "tailwind", "desc": "我方速度翻倍 4 回合", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐順風氣流線）"}, {"idx": 43, "id": "Roost", "display": "羽棲", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "roost", "desc": "回復一半生命值，本回合暫失飛行屬性", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 44, "id": "Mind Headbutt", "display": "意念頭錘", "type": "Psychic", "category": "attack", "style": "physical", "power": 80, "accuracy": 90, "priority": 0, "contact": true, "effects": "flinch:20", "desc": "20% 使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→超能力色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 45, "id": "Gem Beam", "display": "力量寶石", "type": "Rock", "category": "attack", "style": "special", "power": 80, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "岩石系特攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層岩石色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 46, "id": "Hidden Rocks", "display": "隱形岩", "type": "Rock", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rocks", "desc": "對手換入時，按岩石屬性相剋造成傷害", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下浮動岩石）"}, {"idx": 47, "id": "Shadow Sphere", "display": "暗影球", "type": "Ghost", "category": "attack", "style": "special", "power": 80, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:20", "desc": "20% 降低對手特防 1 階", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Ranged", "animDesc": "聚能吸光→6層幽靈色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 48, "id": "Destiny Link", "display": "同命", "type": "Ghost", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "destiny", "desc": "下次行動前若被對手招式擊倒，對手一同倒下", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 49, "id": "Dragon Rampage", "display": "逆鱗", "type": "Dragon", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "rampage", "desc": "連續攻擊 2～3 回合後陷入混亂", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層龍色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 50, "id": "Dragon Dance", "display": "龍之舞", "type": "Dragon", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_speed:1", "desc": "物攻與速度各提升 1 階", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "animStyle": "DragonDance", "animDesc": "專屬：腳下龍紋光環＋青翠白三股螺旋氣流＋10枚上升光晶龍鱗"}, {"idx": 51, "id": "Knock Away", "display": "拍落", "type": "Dark", "category": "attack", "style": "physical", "power": 65, "accuracy": 100, "priority": 0, "contact": true, "effects": "knock", "desc": "對手仍有回復藥時威力 1.5 倍，並打落回復藥", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 52, "id": "Ambush", "display": "突襲", "type": "Dark", "category": "attack", "style": "physical", "power": 70, "accuracy": 100, "priority": 1, "contact": true, "effects": "ambush", "desc": "優先度 +1，只對尚未行動且已選攻擊招式的對手成功", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 53, "id": "Foul Play", "display": "欺詐", "type": "Dark", "category": "attack", "style": "physical", "power": 95, "accuracy": 100, "priority": 0, "contact": true, "effects": "borrow_attack", "desc": "用對手的物攻計算傷害", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 54, "id": "Taunt", "display": "挑釁", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "taunt", "desc": "封鎖對手的變化招式 3 回合", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 55, "id": "Parting Words", "display": "拋下狠話", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-1;target_special_attack:-1;pivot", "desc": "降低對手雙攻後換上後備", "exclusiveTo": "MilkDog", "exclusiveOwner": "奶狗", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 56, "id": "Parting Gift", "display": "臨別禮物", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2;target_special_attack:-2;self_faint", "desc": "降低對手雙攻，自己倒下", "exclusiveTo": "MilkPile", "exclusiveOwner": "奶屎", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（若張光樂倒下即觸發三層金色聖光柱＋14星芒復活）"}, {"idx": 57, "id": "Iron Head", "display": "鐵頭", "type": "Steel", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→鋼色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 58, "id": "Bullet Fist", "display": "子彈拳", "type": "Steel", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 59, "id": "Giant Blade", "display": "巨刃斬", "type": "Steel", "category": "attack", "style": "physical", "power": 100, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "鋼系高威專屬物攻", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "GiantBlade", "animDesc": "專屬：壓暗＋16道放射速度線＋三段銀金白十字斬＋雙衝擊環＋12金屬火花＋強震屏"}, {"idx": 60, "id": "Iron Wall", "display": "鐵壁", "type": "Steel", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_defense:2", "desc": "物防提升 2 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 61, "id": "Moon Power", "display": "月亮之力", "type": "Fairy", "category": "attack", "style": "special", "power": 95, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_attack:-1:30", "desc": "30% 降低對手特攻 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層妖精色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 62, "id": "Play Rough", "display": "嬉鬧", "type": "Fairy", "category": "attack", "style": "physical", "power": 90, "accuracy": 90, "priority": 0, "contact": true, "effects": "target_attack:-1:10", "desc": "10% 降低對手物攻 1 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→妖精色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 63, "id": "Coax", "display": "撒嬌", "type": "Fairy", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2", "desc": "降低對手物攻 2 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}];
 const MONSTERS_BY_ID = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
@@ -856,18 +865,15 @@ const state = {
   review: JSON.parse(localStorage.getItem("mb_anim_review_v1") || "{}"),
   cmtTag: "✅ 確認沒問題",
   cmtFilter: "ALL",
-  localComments: JSON.parse(localStorage.getItem("mb_local_comments_v1") || "[]"),
-  publicComments: [],
-  publicLoaded: false,
+  comments: [],
+  commentsLoaded: false,
+  commentsBusy: false,
+  likedIds: JSON.parse(localStorage.getItem("mb_liked_cmts_v1") || "[]"),
 };
 
 function saveReview() {
   localStorage.setItem("mb_anim_review_v1", JSON.stringify(state.review));
   updateReviewUI();
-}
-function saveLocalComments() {
-  localStorage.setItem("mb_local_comments_v1", JSON.stringify(state.localComments));
-  renderComments();
 }
 
 // Populate selectors
@@ -1099,39 +1105,38 @@ function triggerEvent(kind) {
 }
 
 // =========================================================================
-// SHARED COMMENTS (GitHub Issues Public Feed + Instant Local + LINE Copy)
+// LIVE DIRECT PUBLIC COMMENTS (Zero Login, Instant Sync via TextDB CORS API)
 // =========================================================================
-async function fetchPublicComments() {
+async function readCloudComments() {
+  const res = await fetch(`${COMMENT_API}?t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const raw = (await res.text()).trim();
+  if (!raw) return [];
+  const parsed = JSON.parse(raw);
+  return Array.isArray(parsed.comments) ? parsed.comments : [];
+}
+
+async function writeCloudComments(list) {
+  const trimmed = list.slice(0, 120);
+  const res = await fetch(COMMENT_API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: JSON.stringify({ comments: trimmed })
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return trimmed;
+}
+
+async function fetchPublicComments(silent = false) {
   try {
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/issues?state=open&per_page=50`, {
-      headers: { Accept: "application/vnd.github+json" }
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const issues = await res.json();
-    state.publicComments = issues
-      .filter(it => !it.pull_request)
-      .map(it => {
-        const body = it.body || "";
-        const nickMatch = body.match(/暱稱：(.+)/);
-        const targetMatch = body.match(/對象：(.+)/);
-        const tagMatch = body.match(/分類：(.+)/);
-        const contentSplit = body.split("---\n");
-        const cleanBody = contentSplit.length > 1 ? contentSplit.slice(1).join("---\n").trim() : body.trim();
-        return {
-          id: "gh-" + it.number,
-          source: "PUBLIC",
-          author: nickMatch ? nickMatch[1].trim() : (it.user?.login || "組員"),
-          ghUser: it.user?.login || "",
-          target: targetMatch ? targetMatch[1].trim() : it.title,
-          tag: tagMatch ? tagMatch[1].trim() : "💬 公開評論",
-          body: cleanBody || it.title,
-          createdAt: it.created_at,
-          url: it.html_url
-        };
-      });
-    state.publicLoaded = true;
+    state.comments = await readCloudComments();
+    state.commentsLoaded = true;
+    document.getElementById("cmtSyncStatus").textContent =
+      `🟢 已同步最新留言（${formatTime(new Date().toISOString())}）`;
   } catch (err) {
-    state.publicLoaded = true;
+    state.commentsLoaded = true;
+    document.getElementById("cmtSyncStatus").textContent = "🟠 目前離線或連線異常，稍後會自動重試";
+    if (!silent) showToast("讀取公開留言失敗，請檢查網路");
   }
   renderComments();
 }
@@ -1144,20 +1149,16 @@ function formatTime(iso) {
 }
 
 function renderComments() {
-  const pub = state.publicComments;
-  const loc = state.localComments;
-  document.getElementById("pubCount").textContent = pub.length;
-  document.getElementById("locCount").textContent = loc.length;
-  const total = pub.length + loc.length;
-  document.getElementById("mobCommentCount").textContent = total > 0 ? `(${total})` : "";
+  const all = state.comments;
+  document.getElementById("allCmtCount").textContent = all.length;
+  document.getElementById("mobCommentCount").textContent = all.length > 0 ? `(${all.length})` : "";
 
-  let items = [];
-  if (state.cmtFilter === "ALL" || state.cmtFilter === "PUBLIC") items = items.concat(pub);
-  if (state.cmtFilter === "ALL" || state.cmtFilter === "LOCAL") items = items.concat(loc);
-  items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const items = state.cmtFilter === "ALL"
+    ? all
+    : all.filter(c => c.tag === state.cmtFilter);
 
   const listEl = document.getElementById("commentList");
-  if (!state.publicLoaded && items.length === 0) {
+  if (!state.commentsLoaded && items.length === 0) {
     listEl.innerHTML = `<div class="c-empty">正在載入全組公開留言…</div>`;
     return;
   }
@@ -1168,35 +1169,68 @@ function renderComments() {
   listEl.innerHTML = "";
   for (const c of items) {
     const div = document.createElement("div");
-    div.className = "comment-item " + (c.source === "PUBLIC" ? "public" : "local");
-    const badgeHtml = c.source === "PUBLIC"
-      ? `<span class="c-badge pub">☁️ 公開留言</span>`
-      : `<span class="c-badge loc">📝 本機暫存</span>`;
-    const ghNote = c.ghUser ? ` <span style="color:var(--muted);font-weight:400">(@${escHtml(c.ghUser)})</span>` : "";
-    const actionHtml = c.source === "PUBLIC"
-      ? `<a href="${escHtml(c.url)}" target="_blank" rel="noopener" style="color:var(--mint);text-decoration:none">在 GitHub 回覆 ↗</a>`
-      : `<button class="btn" style="padding:2px 8px;min-height:26px;font-size:11px" data-del="${escHtml(c.id)}">刪除</button>`;
+    div.className = "comment-item public";
+    const liked = state.likedIds.includes(c.id);
+    const isMine = c.ownerToken && c.ownerToken === CLIENT_TOKEN;
+    const likesCount = Number(c.likes || 0);
     div.innerHTML = `
       <div class="c-head">
-        <span class="c-author">${escHtml(c.author)}${ghNote} ${badgeHtml}</span>
-        <span class="c-badge tag">${escHtml(c.tag)}</span>
+        <span class="c-author">${escHtml(c.author)} <span class="c-badge pub">☁️ 公開</span></span>
+        <span class="c-badge tag">${escHtml(c.tag || "💬 評論")}</span>
       </div>
-      <div class="c-target">🎯 ${escHtml(c.target)}</div>
+      <div class="c-target">🎯 ${escHtml(c.target || "整體系統")}</div>
       <div class="c-body">${escHtml(c.body)}</div>
       <div class="c-foot">
         <span>${formatTime(c.createdAt)}</span>
-        ${actionHtml}
+        <div class="chip-row">
+          <button class="btn ${liked ? "active" : ""}" style="padding:2px 9px;min-height:28px;font-size:11.5px" data-like="${escHtml(c.id)}">👍 認同${likesCount > 0 ? " " + likesCount : ""}</button>
+          ${isMine ? `<button class="btn" style="padding:2px 8px;min-height:28px;font-size:11.5px" data-del="${escHtml(c.id)}">刪除</button>` : ""}
+        </div>
       </div>
     `;
+    const likeBtn = div.querySelector("[data-like]");
+    likeBtn.onclick = () => toggleLikeComment(c.id);
     const delBtn = div.querySelector("[data-del]");
-    if (delBtn) {
-      delBtn.onclick = () => {
-        state.localComments = state.localComments.filter(x => x.id !== c.id);
-        saveLocalComments();
-        showToast("已刪除本機暫存留言");
-      };
-    }
+    if (delBtn) delBtn.onclick = () => deleteOwnComment(c.id);
     listEl.appendChild(div);
+  }
+}
+
+async function toggleLikeComment(id) {
+  if (state.commentsBusy) return;
+  state.commentsBusy = true;
+  try {
+    const already = state.likedIds.includes(id);
+    const latest = await readCloudComments();
+    const target = latest.find(c => c.id === id);
+    if (target) {
+      target.likes = Math.max(0, Number(target.likes || 0) + (already ? -1 : 1));
+      state.comments = await writeCloudComments(latest);
+      if (already) state.likedIds = state.likedIds.filter(x => x !== id);
+      else state.likedIds.push(id);
+      localStorage.setItem("mb_liked_cmts_v1", JSON.stringify(state.likedIds));
+      renderComments();
+    }
+  } catch {
+    showToast("更新認同失敗，請稍後再試");
+  } finally {
+    state.commentsBusy = false;
+  }
+}
+
+async function deleteOwnComment(id) {
+  if (state.commentsBusy) return;
+  state.commentsBusy = true;
+  try {
+    const latest = await readCloudComments();
+    const filtered = latest.filter(c => !(c.id === id && c.ownerToken === CLIENT_TOKEN));
+    state.comments = await writeCloudComments(filtered);
+    renderComments();
+    showToast("已刪除你的留言");
+  } catch {
+    showToast("刪除失敗，請稍後再試");
+  } finally {
+    state.commentsBusy = false;
   }
 }
 
@@ -1204,48 +1238,47 @@ function collectCommentDraft() {
   const author = cmtNick.value.trim() || "匿名組員";
   const target = cmtTarget.value || "整體系統";
   const mv = MOVES_BY_ID[state.currentMoveId];
-  const fullTarget = target === "整體系統" ? target : `${target}｜目前招式：${mv ? mv.display : "無"}`;
+  const fullTarget = target === "整體系統" ? target : `${target}｜招式：${mv ? mv.display : "無"}`;
   const tag = state.cmtTag;
   const body = document.getElementById("cmtBody").value.trim();
   return { author, target: fullTarget, tag, body };
 }
 
-document.getElementById("btnSaveLocal").onclick = () => {
+document.getElementById("btnPublishComment").onclick = async () => {
+  if (state.commentsBusy) return;
   const d = collectCommentDraft();
   if (!d.body) { showToast("請先輸入留言內容！"); return; }
-  state.localComments.unshift({
-    id: "loc-" + Date.now(),
-    source: "LOCAL",
-    author: d.author,
-    target: d.target,
-    tag: d.tag,
-    body: d.body,
-    createdAt: new Date().toISOString()
-  });
-  document.getElementById("cmtBody").value = "";
-  saveLocalComments();
-  showToast("已儲存到本機評論清單！");
-};
-
-document.getElementById("btnPubGithub").onclick = () => {
-  const d = collectCommentDraft();
-  if (!d.body) { showToast("請先輸入留言內容！"); return; }
-  const title = `[${d.tag}] ${d.target}（by ${d.author}）`;
-  const issueBody = `暱稱：${d.author}\n對象：${d.target}\n分類：${d.tag}\n---\n${d.body}`;
-  const url = `https://github.com/${GITHUB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(issueBody)}`;
-  // Also save locally so user doesn't lose text
-  state.localComments.unshift({
-    id: "loc-" + Date.now(),
-    source: "LOCAL",
-    author: d.author,
-    target: d.target,
-    tag: d.tag,
-    body: d.body,
-    createdAt: new Date().toISOString()
-  });
-  saveLocalComments();
-  window.open(url, "_blank", "noopener");
-  showToast("已開啟 GitHub 一鍵送出頁，按綠鈕即公開！");
+  const btn = document.getElementById("btnPublishComment");
+  state.commentsBusy = true;
+  btn.disabled = true;
+  btn.textContent = "⏳ 發布中…";
+  try {
+    const latest = await readCloudComments();
+    const item = {
+      id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      author: d.author,
+      target: d.target,
+      tag: d.tag,
+      body: d.body,
+      likes: 0,
+      ownerToken: CLIENT_TOKEN,
+      createdAt: new Date().toISOString()
+    };
+    latest.unshift(item);
+    state.comments = await writeCloudComments(latest);
+    state.commentsLoaded = true;
+    document.getElementById("cmtBody").value = "";
+    document.getElementById("cmtSyncStatus").textContent =
+      `🟢 已發布並同步全組（${formatTime(item.createdAt)}）`;
+    renderComments();
+    showToast("✅ 已公開發表！所有組員即時可見");
+  } catch (err) {
+    showToast("❌ 發布失敗，請確認網路連線後重試");
+  } finally {
+    state.commentsBusy = false;
+    btn.disabled = false;
+    btn.textContent = "🚀 公開發表留言";
+  }
 };
 
 document.getElementById("btnCopyLine").onclick = () => {
@@ -1258,8 +1291,13 @@ document.getElementById("btnCopyLine").onclick = () => {
 
 document.getElementById("btnRefreshComments").onclick = () => {
   showToast("正在更新全組公開留言…");
-  fetchPublicComments();
+  fetchPublicComments(false);
 };
+
+// Auto-poll every 20s so teammates see new comments live
+setInterval(() => {
+  if (!document.hidden && !state.commentsBusy) fetchPublicComments(true);
+}, 20000);
 
 document.querySelectorAll("#cmtTagRow [data-ctag]").forEach(btn => {
   btn.onclick = () => {

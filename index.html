@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《怪獸對戰》動畫預覽工作室｜組員審查工具</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --panel: #10192d;
+    --panel-2: #16223b;
+    --line: #253659;
+    --text: #eef4ff;
+    --muted: #8ea1c2;
+    --mint: #6ef0c8;
+    --gold: #ffdf73;
+    --amber: #f59e0b;
+    --red: #ff7e88;
+    --blue: #5ec8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #131f3a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 22px;
+    background: rgba(11, 18, 34, 0.92);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(110, 240, 200, 0.14);
+    border: 1px solid rgba(110, 240, 200, 0.45);
+    color: var(--mint);
+    font-weight: 600;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--mint); background: #1c2d4f; }
+  .btn.active {
+    border-color: var(--mint);
+    background: rgba(110, 240, 200, 0.18);
+    color: var(--mint);
+  }
+  .btn.primary {
+    background: var(--mint);
+    color: #071916;
+    border-color: var(--mint);
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.warn {
+    border-color: rgba(255, 126, 136, 0.5);
+    color: #ffd1d5;
+  }
+  .btn.warn.active {
+    background: rgba(255, 126, 136, 0.22);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .layout {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 16px;
+  }
+  @media (max-width: 1120px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--mint);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Stage Canvas */
+  .stage-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #0b1122;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  #stage {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 1100 / 480;
+  }
+  .now-playing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #0c1426;
+    border: 1px solid var(--line);
+  }
+  .now-playing .msg {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .now-playing .meta {
+    font-size: 12px;
+    color: var(--blue);
+  }
+
+  /* Character selector & move buttons */
+  .fighter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .fighter-bar { grid-template-columns: 1fr; }
+  }
+  .fighter-box {
+    background: #0c1426;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 11px 12px;
+  }
+  .fighter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .fighter-head label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    max-width: 240px;
+  }
+  select:focus { border-color: var(--mint); }
+  .stats-line {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .ability-line {
+    font-size: 12px;
+    color: var(--mint);
+  }
+
+  .preset-moves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .preset-moves { grid-template-columns: 1fr; }
+  }
+  .move-btn {
+    text-align: left;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    position: relative;
+  }
+  .move-btn:hover {
+    border-color: var(--mint);
+    transform: translateY(-1px);
+    background: #1b2a4a;
+  }
+  .move-btn.playing {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(255, 223, 115, 0.45);
+    background: #203152;
+  }
+  .move-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .move-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .excl-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+    font-weight: 700;
+  }
+  .anim-pill {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(94, 200, 255, 0.16);
+    color: #93dcff;
+    font-weight: 700;
+  }
+  .move-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .move-anim-txt {
+    font-size: 11px;
+    color: #93c5fd;
+  }
+
+  /* Control Groups (Right Column) */
+  .ctrl-section {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(37, 54, 89, 0.65);
+  }
+  .ctrl-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: #0d1629;
+    color: #cbd5e1;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chip:hover { border-color: var(--mint); color: var(--text); }
+  .chip.active {
+    background: rgba(110, 240, 200, 0.18);
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .chip.gold.active {
+    background: rgba(255, 223, 115, 0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* All 63 moves catalog */
+  .catalog-card {
+    margin-top: 16px;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .search-input {
+    background: #0c1426;
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    width: 190px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--mint); }
+  .move-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 8px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .mini-move {
+    background: #0d1629;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: left;
+    color: var(--text);
+  }
+  .mini-move:hover { border-color: var(--mint); background: #14223d; }
+  .mini-move.active { border-color: var(--gold); background: #1c2c4a; }
+  .mini-move .row1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .mini-move .row2 {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .mini-move .row3 {
+    font-size: 10.5px;
+    color: #93c5fd;
+    margin-top: 3px;
+  }
+
+  /* Review Checklist */
+  .review-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+  }
+  .review-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f2924;
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>
+      《怪獸對戰》動畫預覽工作室
+      <span class="badge">1:1 還原 C++17 CoreGraphics 演出</span>
+    </h1>
+    <p>全 21 隻角色 ・ 63 招式動畫 ・ 天氣與場地陷阱 ・ 異常狀態常駐粒子 ・ 供組員線上確認用</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="btnSwapDir" title="切換攻擊方向">⇄ 方向：<span id="dirLabel">我方 → 對手</span></button>
+    <button class="btn" id="btnLoop">🔁 循環播放：關</button>
+    <button class="btn" id="btnSlow">🐢 慢動作 0.5x：關</button>
+    <button class="btn primary" id="btnExport">📋 匯出組員審核結果</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT COLUMN: Stage + Character Preset Moves + 63 Moves Catalog -->
+  <div>
+    <div class="card">
+      <div class="stage-wrap">
+        <canvas id="stage" width="1100" height="480"></canvas>
+      </div>
+      <div class="now-playing">
+        <div>
+          <div class="msg" id="npMsg">點選下方任意招式或特殊事件即可即時預覽動畫演出</div>
+          <div class="meta" id="npMeta">待機中：陸地怪獸依速度呼吸縮放；飛行系（奶雞、小奶娃、張奕）懸空漂浮並連動陰影</div>
+        </div>
+        <button class="btn primary" id="btnReplay">▶ 重播目前動畫</button>
+      </div>
+
+      <!-- Attacker / Defender Selector -->
+      <div class="fighter-bar">
+        <div class="fighter-box">
+          <div class="fighter-head">
+            <label>🟦 我方出招角色（左側）</label>
+            <select id="selOurs"></select>
+          </div>
+          <div class="stats-line" id="oursStats"></div>
+          <div class="ability-line" id="oursAbility"></div>
+          <div class="review-box">
+            <label class="review-check"><input type="checkbox" id="chkOursSkill"> 確認此角色技能／屬性／特性</label>
+            <label class="review-check"><input type="checkbox" id="chkOursAnim"> 確認此角色動畫演出</label>
+          </div>
+        </div>
+        <div class="fighter-box">
+          <div class="fighter-head">
+            <label>🟥 對手受擊角色（右側）</label>
+            <select id="selTheirs"></select>
+          </div>
+          <div class="stats-line" id="theirsStats"></div>
+          <div class="ability-line" id="theirsAbility"></div>
+          <div class="review-box">
+            <span style="color:var(--muted)" id="reviewProgress">審核進度：0 / 21 隻已完成</span>
+            <button class="btn" style="padding:3px 8px;font-size:11.5px" id="btnSwapChars">⇄ 互換雙方角色</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Actor's 4 Preset Moves -->
+      <div style="margin-top:12px">
+        <div class="ctrl-label">
+          <span id="presetHeading">目前出招角色預設 4 招（點擊即刻播放）</span>
+          <span style="color:var(--mint)" id="presetHint"></span>
+        </div>
+        <div class="preset-moves" id="presetMoves"></div>
+      </div>
+    </div>
+
+    <!-- All 63 Moves Catalog -->
+    <div class="card catalog-card">
+      <div class="card-title">
+        <span>完整 63 招式動畫速查與試播（點擊立即套用至場上播放）</span>
+        <span style="font-size:12px;color:var(--muted)" id="catalogCount">63 / 63 招</span>
+      </div>
+      <div class="filter-bar">
+        <input class="search-input" id="moveSearch" placeholder="搜尋招式、角色或屬性…">
+        <button class="chip active" data-filter="ALL">全部 (63)</button>
+        <button class="chip" data-filter="SIGNATURE">專屬演出 (3)</button>
+        <button class="chip" data-filter="Ultimate">Ultimate 大招</button>
+        <button class="chip" data-filter="Contact">Contact 近戰</button>
+        <button class="chip" data-filter="Ranged">Ranged 遠程</button>
+        <button class="chip" data-filter="Priority">Priority 先制</button>
+        <button class="chip" data-filter="Drain">Drain 吸血</button>
+        <button class="chip" data-filter="Buff">Buff 強化</button>
+        <button class="chip" data-filter="Debuff">Debuff 干擾</button>
+        <button class="chip" data-filter="Heal">Heal 回復</button>
+        <button class="chip" data-filter="Guard">Guard 防禦</button>
+      </div>
+      <div class="move-grid" id="moveGrid"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: Special Events, Modifiers, Weather, Hazards, Status -->
+  <div class="card">
+    <div class="card-title">🎬 演出事件與場地沙盒控制台</div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">命中修飾旗標（疊加於下次出招）</div>
+      <div class="chip-row">
+        <button class="chip gold" id="modUltra">★★ 超級絕佳 ×4（全場震屏）</button>
+        <button class="chip gold" id="modCrit">💥 擊中要害（全場震屏）</button>
+        <button class="chip" id="modMiss">💨 未命中／踢空（飛膝踢撞地）</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">特殊劇情與系統動態（點擊即播）</div>
+      <div class="chip-row">
+        <button class="btn" id="actEntry">⚡ 換場登場彈跳＋落塵</button>
+        <button class="btn" id="actFaint">💀 倒下傾斜 ±28° 退場</button>
+        <button class="btn" id="actRevive">✨ 奶屎復活張光樂聖光</button>
+        <button class="btn" id="actStages">📊 切換能力階級 ▲▼ 徽章</button>
+        <button class="btn" id="actResetHp">💚 重置雙方滿血</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">全域天氣與場地視覺</div>
+      <div class="chip-row">
+        <button class="chip" id="envRain">🌧️ 雨天（斜雨＋藍濾鏡）</button>
+        <button class="chip" id="envElectric">⚡ 電氣場地（地面電弧）</button>
+        <button class="chip" id="envTrick">🔮 戲法空間（脈動紫網）</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">雙方場地陷阱與屏障</div>
+      <div class="chip-row">
+        <button class="chip" id="fldTailwind">🌪️ 我方順風氣流</button>
+        <button class="chip" id="fldScreen">🛡️ 我方光牆光幕</button>
+        <button class="chip" id="fldSpikes">📌 對手撒菱：<span id="spikesNum">0</span> 層</button>
+        <button class="chip" id="fldRocks">🪨 對手隱形岩</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">異常狀態常駐粒子（套用於對手）</div>
+      <div class="chip-row" id="statusChips">
+        <button class="chip active" data-status="None">無</button>
+        <button class="chip" data-status="Poison">☠️ 中毒</button>
+        <button class="chip" data-status="Toxic">🟣 劇毒</button>
+        <button class="chip" data-status="Burn">🔥 灼傷</button>
+        <button class="chip" data-status="Paralysis">⚡ 麻痺</button>
+        <button class="chip" data-status="Freeze">❄️ 冰凍</button>
+        <button class="chip" data-status="Sleep">💤 睡眠</button>
+        <button class="chip" id="chipAttract">💗 著迷 ♥</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="ctrl-label">精選一鍵展示（快速驗收華麗升級演出）</div>
+      <div class="chip-row">
+        <button class="btn" id="demoGiantBlade">⚔️ 張光樂・巨刃斬</button>
+        <button class="btn" id="demoHjk">🦵 奶兔・飛膝踢</button>
+        <button class="btn" id="demoHjkMiss">💥 奶兔・飛膝踢踢空</button>
+        <button class="btn" id="demoDragonDance">🐉 奶魚・龍之舞</button>
+        <button class="btn" id="demoVelocity">💨 奶娃・神速殘影</button>
+        <button class="btn" id="demoWhiteout">❄️ 奶粉・暴風雪</button>
+        <button class="btn" id="demoFire">🔥 奶狗・閃焰衝鋒</button>
+        <button class="btn" id="demoLeaf">🌿 原住民・飛葉風暴</button>
+        <button class="btn" id="demoEarth">🪨 奶豆・大地之力</button>
+        <button class="btn" id="demoThunder">⚡ 張奕・伏特替換</button>
+        <button class="btn" id="demoWater">🌊 奶茶・水炮</button>
+        <button class="btn" id="demoDrain">💚 奶蛋・終極吸取</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已複製審核結果到剪貼簿！</div>
+
+<script>
+const MONSTERS = [{"idx": 1, "id": "MilkBaby", "display": "奶娃", "type": "Normal", "type2": "Steel", "flying": false, "hp": 110, "maxHp": 185, "attack": 105, "defense": 105, "spAtk": 55, "spDef": 85, "speed": 95, "total": 555, "ability": "Good as Gold（黃金之軀）", "abilityDesc": "不受變化招式影響", "moves": ["Iron Head", "Bond Strike", "Velocity", "Iron Wall"], "portrait": "assets/portraits/MilkBaby.webp"}, {"idx": 2, "id": "MilkEgg", "display": "奶蛋", "type": "Grass", "type2": "Poison", "flying": false, "hp": 100, "maxHp": 175, "attack": 65, "defense": 90, "spAtk": 120, "spDef": 100, "speed": 70, "total": 545, "ability": "Regenerate（再生力）", "abilityDesc": "退回隊伍時回復最大生命值的 1/3", "moves": ["Giga Drain", "Sludge Bomb", "Leech Seed", "Bad Poison"], "portrait": "assets/portraits/MilkEgg.png"}, {"idx": 3, "id": "LittleMilkBaby", "display": "小奶娃", "type": "Fairy", "type2": "Flying", "flying": true, "hp": 95, "maxHp": 170, "attack": 55, "defense": 85, "spAtk": 115, "spDef": 100, "speed": 105, "total": 555, "ability": "Prankster（惡作劇之心）", "abilityDesc": "變化招式優先度加一", "moves": ["Moon Power", "Air Slash", "Tailwind", "Roost"], "portrait": "assets/portraits/LittleMilkBaby.png"}, {"idx": 4, "id": "MilkMouse", "display": "奶鼠", "type": "Normal", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 120, "defense": 90, "spAtk": 55, "spDef": 90, "speed": 120, "total": 570, "ability": "Technician（技術高手）", "abilityDesc": "招式威力 60 以下時，威力變為 1.5 倍", "moves": ["Bulldoze", "Double Hit", "Heavy Gallop", "Spikes"], "portrait": "assets/portraits/MilkMouse.png"}, {"idx": 5, "id": "MilkBean", "display": "奶豆", "type": "Grass", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 58, "defense": 82, "spAtk": 102, "spDef": 96, "speed": 72, "total": 505, "ability": "Leftovers（吃剩的東西）", "abilityDesc": "每回合回復最大生命值的 1/16", "moves": ["Earth Pulse", "Energy Sphere", "Synthesis", "Yawn"], "portrait": "assets/portraits/MilkBean.png"}, {"idx": 6, "id": "MilkDog", "display": "奶狗", "type": "Fire", "type2": "Dark", "flying": false, "hp": 105, "maxHp": 180, "attack": 115, "defense": 95, "spAtk": 70, "spDef": 90, "speed": 100, "total": 575, "ability": "Intimidate（威嚇）", "abilityDesc": "出場時使對手攻擊下降一階", "moves": ["Blazing Charge", "Knock Away", "Parting Words", "Will Flame"], "portrait": "assets/portraits/MilkDog.png"}, {"idx": 7, "id": "MilkChicken", "display": "奶雞", "type": "Flying", "type2": "Electric", "flying": true, "hp": 82, "maxHp": 157, "attack": 58, "defense": 78, "spAtk": 106, "spDef": 82, "speed": 104, "total": 510, "ability": "疾風之翼", "abilityDesc": "滿血時飛行屬性招式優先度加一", "moves": ["Hurricane", "Air Slash", "Thunder Arc", "Roost"], "portrait": "assets/portraits/MilkChicken.png"}, {"idx": 8, "id": "MilkPowder", "display": "奶粉", "type": "Ice", "type2": "Rock", "flying": false, "hp": 115, "maxHp": 190, "attack": 55, "defense": 118, "spAtk": 130, "spDef": 110, "speed": 82, "total": 610, "ability": "耐熱", "abilityDesc": "受到火屬性招式時，威力減半", "moves": ["Ice Ray", "Whiteout", "Gem Beam", "Hidden Rocks"], "portrait": "assets/portraits/MilkPowder.png"}, {"idx": 9, "id": "MilkCat", "display": "奶貓", "type": "Psychic", "type2": "Fighting", "flying": false, "hp": 85, "maxHp": 160, "attack": 102, "defense": 80, "spAtk": 58, "spDef": 85, "speed": 90, "total": 500, "ability": "撒嬌", "abilityDesc": "出場時使對手特攻下降一階", "moves": ["Mind Headbutt", "Siphon Punch", "Opening Clap", "Bulk Up"], "portrait": "assets/portraits/MilkCat.png"}, {"idx": 10, "id": "MilkPile", "display": "奶屎", "type": "Poison", "type2": "Ground", "flying": false, "hp": 95, "maxHp": 170, "attack": 60, "defense": 130, "spAtk": 95, "spDef": 125, "speed": 45, "total": 550, "ability": "張光樂", "abilityDesc": "瀕死時能復活隊伍中的張光樂", "moves": ["Bad Poison", "Earth Pulse", "Recover", "Parting Gift"], "portrait": "assets/portraits/MilkPile.png"}, {"idx": 11, "id": "SoyMilk", "display": "豆奶", "type": "Water", "type2": "Fairy", "flying": false, "hp": 72, "maxHp": 147, "attack": 55, "defense": 68, "spAtk": 95, "spDef": 90, "speed": 75, "total": 455, "ability": "迷人之軀", "abilityDesc": "被接觸招式命中時，攻擊方有 1/3 機率陷入著迷", "moves": ["Tidal Sweep", "Moon Power", "Ice Ray", "Rain Call"], "portrait": "assets/portraits/SoyMilk.png"}, {"idx": 12, "id": "MilkRabbit", "display": "奶兔", "type": "Fighting", "type2": "Dark", "flying": false, "hp": 80, "maxHp": 155, "attack": 110, "defense": 75, "spAtk": 55, "spDef": 80, "speed": 120, "total": 520, "ability": "自由者", "abilityDesc": "使出招式時變為該招式的屬性", "moves": ["High Jump Kick", "Ambush", "Knock Away", "Bulk Up"], "portrait": "assets/portraits/MilkRabbit.png"}, {"idx": 13, "id": "MilkFish", "display": "奶魚", "type": "Water", "type2": "Dragon", "flying": false, "hp": 85, "maxHp": 160, "attack": 92, "defense": 70, "spAtk": 55, "spDef": 73, "speed": 85, "total": 460, "ability": "適應力", "abilityDesc": "屬性一致加成變為 2 倍", "moves": ["Liquidation", "Dragon Rampage", "Water Dash", "Dragon Dance"], "portrait": "assets/portraits/MilkFish.png"}, {"idx": 14, "id": "MilkTea", "display": "奶茶", "type": "Water", "type2": "Ghost", "flying": false, "hp": 85, "maxHp": 160, "attack": 55, "defense": 80, "spAtk": 115, "spDef": 105, "speed": 85, "total": 525, "ability": "悠遊自如", "abilityDesc": "雨天速度變為兩倍", "moves": ["Water Cannon", "Shadow Sphere", "Rain Call", "Destiny Link"], "portrait": "assets/portraits/MilkTea.png"}, {"idx": 15, "id": "MilkBottle", "display": "奶瓶", "type": "Steel", "type2": "", "flying": false, "hp": 88, "maxHp": 163, "attack": 72, "defense": 130, "spAtk": 55, "spDef": 105, "speed": 60, "total": 510, "ability": "持久力", "abilityDesc": "受到攻擊時防禦上升一階", "moves": ["Body Press", "Iron Head", "Iron Wall", "Guard"], "portrait": "assets/portraits/MilkBottle.png"}, {"idx": 16, "id": "SigmaMilkBaby", "display": "Sigma奶娃", "type": "Fighting", "type2": "Steel", "flying": false, "hp": 100, "maxHp": 175, "attack": 120, "defense": 95, "spAtk": 55, "spDef": 85, "speed": 70, "total": 525, "ability": "鐵拳", "abilityDesc": "接觸招式威力變為 1.3 倍", "moves": ["Siphon Punch", "Close Combat", "Bullet Fist", "Sword Dance"], "portrait": "assets/portraits/SigmaMilkBaby.png"}, {"idx": 17, "id": "ZhangGuangLe", "display": "張光樂", "type": "Steel", "type2": "Fairy", "flying": false, "hp": 105, "maxHp": 180, "attack": 110, "defense": 98, "spAtk": 75, "spDef": 92, "speed": 95, "total": 575, "ability": "馬子狗", "abilityDesc": "出招時有 1/4 機率無法出招", "moves": ["Giant Blade", "Play Rough", "Coax", "Recover"], "portrait": ""}, {"idx": 18, "id": "JapanPerson", "display": "日本人", "type": "Fire", "type2": "Fighting", "flying": false, "hp": 85, "maxHp": 160, "attack": 110, "defense": 75, "spAtk": 65, "spDef": 75, "speed": 115, "total": 525, "ability": "不及格 ＋ 血統之力", "abilityDesc": "生命值降到 60 以下時速度上升一階；對原住民的傷害變為 1.2 倍", "moves": ["Blazing Charge", "Close Combat", "Siphon Punch", "Endure"], "portrait": ""}, {"idx": 19, "id": "IndigenousPerson", "display": "原住民", "type": "Grass", "type2": "Rock", "flying": false, "hp": 92, "maxHp": 167, "attack": 60, "defense": 85, "spAtk": 118, "spDef": 85, "speed": 115, "total": 555, "ability": "賭狗 ＋ 血統之力", "abilityDesc": "出招時各有 1/2 機率使威力變為 2/3 或 1.5 倍；對漢人角色的傷害變為 1.2 倍", "moves": ["Leaf Tempest", "Energy Sphere", "Gem Beam", "Synthesis"], "portrait": ""}, {"idx": 20, "id": "WangYouBin", "display": "王宥斌", "type": "Water", "type2": "Dark", "flying": false, "hp": 100, "maxHp": 175, "attack": 115, "defense": 105, "spAtk": 60, "spDef": 95, "speed": 115, "total": 590, "ability": "色之力 ＋ 血統之力", "abilityDesc": "遇到人形角色時速度上升一階，遇到奶系列時速度下降一階；對日本人的傷害變為 1.2 倍", "moves": ["Liquidation", "Foul Play", "Water Dash", "Taunt"], "portrait": ""}, {"idx": 21, "id": "ZhangYi", "display": "張奕", "type": "Electric", "type2": "Flying", "flying": true, "hp": 78, "maxHp": 153, "attack": 102, "defense": 78, "spAtk": 74, "spDef": 73, "speed": 105, "total": 510, "ability": "電氣製造者", "abilityDesc": "出場時開啟電氣場地", "moves": ["Wild Volt", "Brave Dive", "Volt Relay", "Thunder Wave"], "portrait": ""}];
+const MOVES = [{"idx": 1, "id": "Velocity", "display": "神速", "type": "Normal", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 2, "contact": true, "effects": "", "desc": "優先度 +2", "exclusiveTo": "MilkBaby", "exclusiveOwner": "奶娃", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 2, "id": "Bond Strike", "display": "報恩", "type": "Normal", "category": "attack", "style": "physical", "power": 95, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "固定威力一般系物攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 3, "id": "Double Hit", "display": "二連擊", "type": "Normal", "category": "attack", "style": "physical", "power": 35, "accuracy": 95, "priority": 0, "contact": true, "effects": "double", "desc": "連續打擊兩次（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 4, "id": "Guard", "display": "守住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "guard", "desc": "本回合抵擋對手招式；連續使用時成功率遞減", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 5, "id": "Yawn", "display": "哈欠", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "yawn", "desc": "對手若留場，在下一回合結束時睡眠", "exclusiveTo": "MilkBean", "exclusiveOwner": "奶豆", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 6, "id": "Recover", "display": "自我再生", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "recover", "desc": "回復一半最大生命值", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 7, "id": "Sword Dance", "display": "劍舞", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:2", "desc": "物攻提高兩階", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 8, "id": "Endure", "display": "挺住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "endure", "desc": "本回合招式傷害最多讓自己剩下 1 點生命值", "exclusiveTo": "JapanPerson", "exclusiveOwner": "日本人", "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 9, "id": "Blazing Charge", "display": "閃焰衝鋒", "type": "Fire", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3;burn:10", "desc": "反傷為實際傷害的 1/3，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層紅金炎龍彗星尾流＋星爆炎環＋震屏"}, {"idx": 10, "id": "Will Flame", "display": "鬼火", "type": "Fire", "category": "status", "style": "", "power": 0, "accuracy": 85, "priority": 0, "contact": false, "effects": "burn:100", "desc": "灼傷對手", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 11, "id": "Water Cannon", "display": "水炮", "type": "Water", "category": "attack", "style": "special", "power": 110, "accuracy": 80, "priority": 0, "contact": false, "effects": "", "desc": "高威力水系特攻", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋雙核高壓水砲光束＋5層白沫浪環＋星爆大爆裂＋震屏"}, {"idx": 12, "id": "Tidal Sweep", "display": "衝浪", "type": "Water", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "穩定高威力水系特攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→5層滾湧白沫水波弧→水爆星環"}, {"idx": 13, "id": "Liquidation", "display": "水流裂破", "type": "Water", "category": "attack", "style": "physical", "power": 85, "accuracy": 100, "priority": 0, "contact": true, "effects": "target_defense:-1:20", "desc": "20% 降低物防一階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→水色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 14, "id": "Water Dash", "display": "水流噴射", "type": "Water", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 15, "id": "Rain Call", "display": "求雨", "type": "Water", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rain", "desc": "下雨 5 回合，水系增強、火系減弱", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐斜雨＋藍濾鏡）"}, {"idx": 16, "id": "Thunder Arc", "display": "十萬伏特", "type": "Electric", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "paralysis:10", "desc": "10% 麻痺", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 17, "id": "Volt Relay", "display": "伏特替換", "type": "Electric", "category": "attack", "style": "special", "power": 70, "accuracy": 100, "priority": 0, "contact": false, "effects": "pivot", "desc": "命中並造成傷害後換上可出戰的後備", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 18, "id": "Wild Volt", "display": "瘋狂伏特", "type": "Electric", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "反傷為實際傷害的 1/4", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→電色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 19, "id": "Thunder Wave", "display": "電磁波", "type": "Electric", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "paralysis:100", "desc": "麻痺對手", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 20, "id": "Leaf Tempest", "display": "飛葉風暴", "type": "Grass", "category": "attack", "style": "special", "power": 130, "accuracy": 90, "priority": 0, "contact": false, "effects": "self_special_attack:-2", "desc": "使用後自身特攻下降 2 階", "exclusiveTo": "IndigenousPerson", "exclusiveOwner": "原住民", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋14片高速旋舞翡翠利葉風暴＋星爆大爆裂＋震屏"}, {"idx": 21, "id": "Energy Sphere", "display": "能量球", "type": "Grass", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層草色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 22, "id": "Giga Drain", "display": "終極吸取", "type": "Grass", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "drain:2", "desc": "回復實際傷害的一半", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 23, "id": "Leech Seed", "display": "寄生種子", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "seed", "desc": "每回合吸取對手最大生命值的 1/8；草系免疫", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 24, "id": "Synthesis", "display": "光合作用", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "synthesis", "desc": "回復一半生命值，雨天回復四分之一", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 25, "id": "Ice Ray", "display": "冰凍光束", "type": "Ice", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→三層極寒光束＋6枚菱形冰晶→冰爆星環"}, {"idx": 26, "id": "Whiteout", "display": "暴風雪", "type": "Ice", "category": "attack", "style": "special", "power": 110, "accuracy": 75, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋三層暴雪寒冰光束＋12枚旋飛冰晶＋大爆裂＋震屏"}, {"idx": 27, "id": "Close Combat", "display": "近身戰", "type": "Fighting", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "self_defense:-1;self_special_defense:-1", "desc": "使用後自身防禦與特防各下降 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層格鬥色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 28, "id": "Siphon Punch", "display": "吸取拳", "type": "Fighting", "category": "attack", "style": "physical", "power": 75, "accuracy": 100, "priority": 0, "contact": true, "effects": "drain:2", "desc": "回復實際傷害的 1/2", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 29, "id": "Opening Clap", "display": "擊掌奇襲", "type": "Fighting", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 3, "contact": true, "effects": "opening;flinch:100", "desc": "只限上場首回合，優先度 +3 並使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 30, "id": "High Jump Kick", "display": "飛膝踢", "type": "Fighting", "category": "attack", "style": "physical", "power": 130, "accuracy": 90, "priority": 0, "contact": true, "effects": "crash", "desc": "未命中或被守住時損失一半最大生命值", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "animStyle": "HighJumpKick", "animDesc": "專屬：高拋物線跳躍＋3層空中殘影＋10射線星爆（踢空撞地裂痕＋雙紅圈＋震屏）"}, {"idx": 31, "id": "Body Press", "display": "撲擊", "type": "Fighting", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "defense_attack", "desc": "用自身物防計算攻擊", "exclusiveTo": "MilkBottle", "exclusiveOwner": "奶瓶", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 32, "id": "Bulk Up", "display": "健美", "type": "Fighting", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_defense:1", "desc": "物攻與物防各提升 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 33, "id": "Sludge Bomb", "display": "污泥炸彈", "type": "Poison", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "poison:30", "desc": "30% 中毒", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "animStyle": "Ranged", "animDesc": "聚能吸光→6層毒色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 34, "id": "Bad Poison", "display": "劇毒", "type": "Poison", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "toxic:100", "desc": "使對手劇毒；毒系使用時必中", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 35, "id": "Earth Pulse", "display": "大地之力", "type": "Ground", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 36, "id": "Heavy Gallop", "display": "十萬馬力", "type": "Ground", "category": "attack", "style": "physical", "power": 95, "accuracy": 95, "priority": 0, "contact": true, "effects": "", "desc": "高威力地面物攻", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→地面色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 37, "id": "Bulldoze", "display": "重踏", "type": "Ground", "category": "attack", "style": "physical", "power": 60, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_speed:-1", "desc": "降低對手速度一階（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 38, "id": "Spikes", "display": "撒菱", "type": "Ground", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "spikes", "desc": "在對手場地佈下撒菱，最多 3 層", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下銀色尖刺）"}, {"idx": 39, "id": "Brave Dive", "display": "勇鳥猛攻", "type": "Flying", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3", "desc": "反傷為實際傷害的 1/3", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋4層狂風氣旋環＋星爆大爆裂＋震屏"}, {"idx": 40, "id": "Hurricane", "display": "暴風", "type": "Flying", "category": "attack", "style": "special", "power": 110, "accuracy": 75, "priority": 0, "contact": false, "effects": "rain_hit;confuse:30", "desc": "雨天必中，30% 混亂", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋4層狂風氣旋環＋星爆大爆裂＋震屏"}, {"idx": 41, "id": "Air Slash", "display": "空氣斬", "type": "Flying", "category": "attack", "style": "special", "power": 75, "accuracy": 95, "priority": 0, "contact": false, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 42, "id": "Tailwind", "display": "順風", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "tailwind", "desc": "我方速度翻倍 4 回合", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐順風氣流線）"}, {"idx": 43, "id": "Roost", "display": "羽棲", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "roost", "desc": "回復一半生命值，本回合暫失飛行屬性", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 44, "id": "Mind Headbutt", "display": "意念頭錘", "type": "Psychic", "category": "attack", "style": "physical", "power": 80, "accuracy": 90, "priority": 0, "contact": true, "effects": "flinch:20", "desc": "20% 使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→超能力色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 45, "id": "Gem Beam", "display": "力量寶石", "type": "Rock", "category": "attack", "style": "special", "power": 80, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "岩石系特攻", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層岩石色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 46, "id": "Hidden Rocks", "display": "隱形岩", "type": "Rock", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rocks", "desc": "對手換入時，按岩石屬性相剋造成傷害", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下浮動岩石）"}, {"idx": 47, "id": "Shadow Sphere", "display": "暗影球", "type": "Ghost", "category": "attack", "style": "special", "power": 80, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:20", "desc": "20% 降低對手特防 1 階", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Ranged", "animDesc": "聚能吸光→6層幽靈色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 48, "id": "Destiny Link", "display": "同命", "type": "Ghost", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "destiny", "desc": "下次行動前若被對手招式擊倒，對手一同倒下", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 49, "id": "Dragon Rampage", "display": "逆鱗", "type": "Dragon", "category": "attack", "style": "physical", "power": 120, "accuracy": 100, "priority": 0, "contact": true, "effects": "rampage", "desc": "連續攻擊 2～3 回合後陷入混亂", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層龍色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 50, "id": "Dragon Dance", "display": "龍之舞", "type": "Dragon", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_speed:1", "desc": "物攻與速度各提升 1 階", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "animStyle": "DragonDance", "animDesc": "專屬：腳下龍紋光環＋青翠白三股螺旋氣流＋10枚上升光晶龍鱗"}, {"idx": 51, "id": "Knock Away", "display": "拍落", "type": "Dark", "category": "attack", "style": "physical", "power": 65, "accuracy": 100, "priority": 0, "contact": true, "effects": "knock", "desc": "對手仍有回復藥時威力 1.5 倍，並打落回復藥", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 52, "id": "Ambush", "display": "突襲", "type": "Dark", "category": "attack", "style": "physical", "power": 70, "accuracy": 100, "priority": 1, "contact": true, "effects": "ambush", "desc": "優先度 +1，只對尚未行動且已選攻擊招式的對手成功", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 53, "id": "Foul Play", "display": "欺詐", "type": "Dark", "category": "attack", "style": "physical", "power": 95, "accuracy": 100, "priority": 0, "contact": true, "effects": "borrow_attack", "desc": "用對手的物攻計算傷害", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 54, "id": "Taunt", "display": "挑釁", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "taunt", "desc": "封鎖對手的變化招式 3 回合", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 55, "id": "Parting Words", "display": "拋下狠話", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-1;target_special_attack:-1;pivot", "desc": "降低對手雙攻後換上後備", "exclusiveTo": "MilkDog", "exclusiveOwner": "奶狗", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 56, "id": "Parting Gift", "display": "臨別禮物", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2;target_special_attack:-2;self_faint", "desc": "降低對手雙攻，自己倒下", "exclusiveTo": "MilkPile", "exclusiveOwner": "奶屎", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（若張光樂倒下即觸發三層金色聖光柱＋14星芒復活）"}, {"idx": 57, "id": "Iron Head", "display": "鐵頭", "type": "Steel", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→鋼色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 58, "id": "Bullet Fist", "display": "子彈拳", "type": "Steel", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 59, "id": "Giant Blade", "display": "巨刃斬", "type": "Steel", "category": "attack", "style": "physical", "power": 100, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "鋼系高威專屬物攻", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "GiantBlade", "animDesc": "專屬：壓暗＋16道放射速度線＋三段銀金白十字斬＋雙衝擊環＋12金屬火花＋強震屏"}, {"idx": 60, "id": "Iron Wall", "display": "鐵壁", "type": "Steel", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_defense:2", "desc": "物防提升 2 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 61, "id": "Moon Power", "display": "月亮之力", "type": "Fairy", "category": "attack", "style": "special", "power": 95, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_attack:-1:30", "desc": "30% 降低對手特攻 1 階", "exclusiveTo": "", "exclusiveOwner": "", "animStyle": "Ranged", "animDesc": "聚能吸光→6層妖精色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 62, "id": "Play Rough", "display": "嬉鬧", "type": "Fairy", "category": "attack", "style": "physical", "power": 90, "accuracy": 90, "priority": 0, "contact": true, "effects": "target_attack:-1:10", "desc": "10% 降低對手物攻 1 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→妖精色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 63, "id": "Coax", "display": "撒嬌", "type": "Fairy", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2", "desc": "降低對手物攻 2 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}];
+const MONSTERS_BY_ID = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
+const MOVES_BY_ID = Object.fromEntries(MOVES.map(m => [m.id, m]));
+
+const TYPE_ZH = {
+  Normal:'一般', Fire:'火', Water:'水', Electric:'電', Grass:'草', Ice:'冰',
+  Fighting:'格鬥', Poison:'毒', Ground:'地面', Flying:'飛行', Psychic:'超能力',
+  Bug:'蟲', Rock:'岩石', Ghost:'幽靈', Dragon:'龍', Dark:'惡', Steel:'鋼', Fairy:'妖精'
+};
+const TYPE_HEX = {
+  Fire: 0xff8666, Water: 0x5ec8ff, Grass: 0x7ce69a, Electric: 0xffe066, Ice: 0x8ef2ff,
+  Fighting: 0xff6b72, Poison: 0xc97dff, Ground: 0xe3b178, Flying: 0x9ac7ff, Psychic: 0xff87cc,
+  Bug: 0xb8e66e, Rock: 0xd6be84, Ghost: 0xa892ff, Dragon: 0x7ea6ff, Dark: 0xa7a2c7,
+  Steel: 0xb8cde0, Fairy: 0xffa8db, Normal: 0xd3c9e8
+};
+const STATUS_ZH = {
+  None: '', Poison: '中毒', Toxic: '劇毒', Burn: '灼傷',
+  Paralysis: '麻痺', Freeze: '冰凍', Sleep: '睡眠'
+};
+
+function rgba(hex, a = 1) {
+  const r = (hex >> 16) & 255;
+  const g = (hex >> 8) & 255;
+  const b = hex & 255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+function typeHex(t) { return TYPE_HEX[t] || 0xd3c9e8; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// Load images
+const arenaImg = new Image();
+arenaImg.src = "assets/arena/dusk-canyon.png";
+
+const portraitImgs = {};
+for (const m of MONSTERS) {
+  if (m.portrait) {
+    const img = new Image();
+    img.src = m.portrait;
+    portraitImgs[m.id] = img;
+  }
+}
+
+// App State
+const STEP_DURATION = 0.9;
+const state = {
+  oursId: "ZhangGuangLe",
+  theirsId: "MilkPowder",
+  actorIsOurs: true,
+  loop: false,
+  slowMo: false,
+  modUltra: false,
+  modCrit: false,
+  modMiss: false,
+  env: { rain: false, electric: false, trickRoom: false },
+  oursField: { tailwind: false, screen: false, spikes: 0, rocks: false },
+  theirsField: { tailwind: false, screen: false, spikes: 0, rocks: false },
+  theirsStatus: "None",
+  theirsAttracted: false,
+  showStages: false,
+  oursHp: 180,
+  oursPriorHp: 180,
+  theirsHp: 190,
+  theirsPriorHp: 190,
+  oursChanged: false,
+  theirsChanged: false,
+  idleClock: 0,
+  age: 99,
+  currentMoveId: "Giant Blade",
+  currentAnim: {
+    style: "None",
+    moveType: "Steel",
+    actorIsOurs: true,
+    ultraEffective: false,
+    critical: false,
+    missed: false,
+  },
+  filter: "ALL",
+  search: "",
+  review: JSON.parse(localStorage.getItem("mb_anim_review_v1") || "{}")
+};
+
+function saveReview() {
+  localStorage.setItem("mb_anim_review_v1", JSON.stringify(state.review));
+  updateReviewUI();
+}
+
+// Populate selectors
+const selOurs = document.getElementById("selOurs");
+const selTheirs = document.getElementById("selTheirs");
+for (const m of MONSTERS) {
+  const tl = TYPE_ZH[m.type] + (m.type2 ? `／${TYPE_ZH[m.type2]}` : "");
+  const label = `#${m.idx} ${m.display} [${tl}]`;
+  selOurs.add(new Option(label, m.id));
+  selTheirs.add(new Option(label, m.id));
+}
+selOurs.value = state.oursId;
+selTheirs.value = state.theirsId;
+
+function syncFighters(resetHp = true) {
+  const o = MONSTERS_BY_ID[state.oursId];
+  const t = MONSTERS_BY_ID[state.theirsId];
+  if (resetHp) {
+    state.oursHp = state.oursPriorHp = o.maxHp;
+    state.theirsHp = state.theirsPriorHp = t.maxHp;
+  }
+  document.getElementById("oursStats").textContent =
+    `種族值(總${o.total})：HP ${o.hp}(實戰${o.maxHp}) 攻${o.attack} 防${o.defense} 特攻${o.spAtk} 特防${o.spDef} 速${o.speed}`;
+  document.getElementById("oursAbility").textContent = `特性：${o.ability} — ${o.abilityDesc}`;
+  document.getElementById("theirsStats").textContent =
+    `種族值(總${t.total})：HP ${t.hp}(實戰${t.maxHp}) 攻${t.attack} 防${t.defense} 特攻${t.spAtk} 特防${t.spDef} 速${t.speed}`;
+  document.getElementById("theirsAbility").textContent = `特性：${t.ability} — ${t.abilityDesc}`;
+  renderPresetMoves();
+  updateReviewUI();
+}
+
+function updateReviewUI() {
+  const r = state.review[state.oursId] || { skill: false, anim: false };
+  document.getElementById("chkOursSkill").checked = !!r.skill;
+  document.getElementById("chkOursAnim").checked = !!r.anim;
+  let done = 0;
+  for (const m of MONSTERS) {
+    const rec = state.review[m.id];
+    if (rec && rec.skill && rec.anim) done++;
+  }
+  document.getElementById("reviewProgress").textContent = `審核進度：${done} / ${MONSTERS.length} 隻已完成`;
+}
+
+function renderPresetMoves() {
+  const actor = MONSTERS_BY_ID[state.actorIsOurs ? state.oursId : state.theirsId];
+  document.getElementById("presetHeading").textContent =
+    `${state.actorIsOurs ? "我方" : "對手"}【${actor.display}】預設 4 招（點擊即刻播放）`;
+  document.getElementById("presetHint").textContent = actor.flying ? "🪽 飛行系懸空漂浮角色" : "🦶 陸地呼吸節奏角色";
+  const box = document.getElementById("presetMoves");
+  box.innerHTML = "";
+  for (const mid of actor.moves) {
+    const mv = MOVES_BY_ID[mid];
+    const btn = document.createElement("button");
+    btn.className = "move-btn" + (state.currentMoveId === mv.id ? " playing" : "");
+    const catZh = mv.category === "status" ? "變化" : (mv.style === "physical" ? "物攻" : "特攻");
+    const prioTxt = mv.priority > 0 ? ` 優先+${mv.priority}` : "";
+    const exclHtml = mv.exclusiveTo === actor.id ? `<span class="excl-tag">★專屬</span>` : "";
+    btn.innerHTML = `
+      <div class="move-top">
+        <span class="move-name">${mv.display} ${exclHtml}</span>
+        <span class="anim-pill">${mv.animStyle}</span>
+      </div>
+      <div class="move-sub">${TYPE_ZH[mv.type]}/${catZh} 威${mv.power} 命${mv.accuracy}${prioTxt}｜${mv.desc}</div>
+      <div class="move-anim-txt">🎬 ${mv.animDesc}</div>
+    `;
+    btn.onclick = () => triggerMove(mv.id);
+    box.appendChild(btn);
+  }
+}
+
+function renderCatalog() {
+  const grid = document.getElementById("moveGrid");
+  const q = state.search.trim().toLowerCase();
+  const list = MOVES.filter(mv => {
+    if (state.filter === "SIGNATURE") {
+      if (!["GiantBlade", "HighJumpKick", "DragonDance"].includes(mv.animStyle)) return false;
+    } else if (state.filter !== "ALL") {
+      if (mv.animStyle !== state.filter) return false;
+    }
+    if (q) {
+      const hay = `${mv.display} ${mv.id} ${TYPE_ZH[mv.type]} ${mv.exclusiveOwner} ${mv.animStyle} ${mv.animDesc}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById("catalogCount").textContent = `${list.length} / ${MOVES.length} 招`;
+  grid.innerHTML = "";
+  for (const mv of list) {
+    const el = document.createElement("button");
+    el.className = "mini-move" + (state.currentMoveId === mv.id ? " active" : "");
+    const catZh = mv.category === "status" ? "變化" : (mv.style === "physical" ? "物攻" : "特攻");
+    const owner = mv.exclusiveOwner ? `★${mv.exclusiveOwner}專屬` : "通用";
+    el.innerHTML = `
+      <div class="row1">
+        <span>#${mv.idx} ${mv.display}</span>
+        <span class="anim-pill">${mv.animStyle}</span>
+      </div>
+      <div class="row2">${TYPE_ZH[mv.type]}/${catZh} 威${mv.power}${mv.priority > 0 ? " 優+" + mv.priority : ""} ・ ${owner}</div>
+      <div class="row3">${mv.animDesc}</div>
+    `;
+    el.onclick = () => triggerMove(mv.id);
+    grid.appendChild(el);
+  }
+}
+
+function triggerMove(moveId) {
+  const mv = MOVES_BY_ID[moveId];
+  if (!mv) return;
+  state.currentMoveId = moveId;
+  state.oursChanged = false;
+  state.theirsChanged = false;
+  const o = MONSTERS_BY_ID[state.oursId];
+  const t = MONSTERS_BY_ID[state.theirsId];
+  // Keep alive for demo
+  if (state.oursHp <= 0) state.oursHp = o.maxHp;
+  if (state.theirsHp <= 0) state.theirsHp = t.maxHp;
+  state.oursPriorHp = state.oursHp;
+  state.theirsPriorHp = state.theirsHp;
+
+  const isAtk = mv.category === "attack";
+  const missed = state.modMiss && isAtk;
+  const ultra = state.modUltra && isAtk && !missed;
+  const crit = state.modCrit && isAtk && !missed;
+
+  if (isAtk && !missed) {
+    const baseDmg = Math.max(18, Math.round((mv.power || 60) * (ultra ? 0.95 : crit ? 0.72 : 0.45)));
+    if (state.actorIsOurs) {
+      state.theirsHp = Math.max(12, state.theirsHp - baseDmg);
+      if (state.theirsHp <= 20) { state.theirsPriorHp = t.maxHp; state.theirsHp = Math.max(18, t.maxHp - baseDmg); }
+      if (mv.animStyle === "Drain") {
+        state.oursPriorHp = Math.max(20, o.maxHp - 55);
+        state.oursHp = Math.min(o.maxHp, state.oursPriorHp + Math.round(baseDmg / 2));
+      }
+    } else {
+      state.oursHp = Math.max(12, state.oursHp - baseDmg);
+      if (state.oursHp <= 20) { state.oursPriorHp = o.maxHp; state.oursHp = Math.max(18, o.maxHp - baseDmg); }
+      if (mv.animStyle === "Drain") {
+        state.theirsPriorHp = Math.max(20, t.maxHp - 55);
+        state.theirsHp = Math.min(t.maxHp, state.theirsPriorHp + Math.round(baseDmg / 2));
+      }
+    }
+  } else if (missed && mv.animStyle === "HighJumpKick") {
+    if (state.actorIsOurs) {
+      state.oursPriorHp = o.maxHp;
+      state.oursHp = Math.round(o.maxHp / 2);
+    } else {
+      state.theirsPriorHp = t.maxHp;
+      state.theirsHp = Math.round(t.maxHp / 2);
+    }
+  } else if (mv.animStyle === "Heal") {
+    if (state.actorIsOurs) {
+      state.oursPriorHp = Math.round(o.maxHp * 0.45);
+      state.oursHp = Math.min(o.maxHp, state.oursPriorHp + Math.round(o.maxHp * 0.5));
+    } else {
+      state.theirsPriorHp = Math.round(t.maxHp * 0.45);
+      state.theirsHp = Math.min(t.maxHp, state.theirsPriorHp + Math.round(t.maxHp * 0.5));
+    }
+  }
+
+  state.currentAnim = {
+    style: mv.animStyle,
+    moveType: mv.type,
+    actorIsOurs: state.actorIsOurs,
+    ultraEffective: ultra,
+    critical: crit,
+    missed: missed,
+  };
+  state.age = 0;
+
+  const actorName = state.actorIsOurs ? o.display : t.display;
+  const tagTxt = [
+    ultra ? "★★ 超級絕佳 ×4！" : "",
+    crit ? "擊中要害！" : "",
+    missed ? (mv.animStyle === "HighJumpKick" ? "踢空撞地自損一半生命值！" : "沒有命中！") : ""
+  ].filter(Boolean).join(" ");
+  document.getElementById("npMsg").textContent = `${actorName} 使用【${mv.display}】！${tagTxt}`;
+  document.getElementById("npMeta").textContent =
+    `動畫類型：${mv.animStyle}｜${mv.animDesc}` +
+    ((ultra || crit || mv.animStyle === "GiantBlade") ? "｜📹 觸發全場震屏" : "");
+  renderPresetMoves();
+  renderCatalog();
+}
+
+function triggerEvent(kind) {
+  const o = MONSTERS_BY_ID[state.oursId];
+  const t = MONSTERS_BY_ID[state.theirsId];
+  state.oursChanged = false;
+  state.theirsChanged = false;
+  state.oursPriorHp = state.oursHp;
+  state.theirsPriorHp = state.theirsHp;
+  state.age = 0;
+
+  if (kind === "entry") {
+    state.oursChanged = state.actorIsOurs;
+    state.theirsChanged = !state.actorIsOurs;
+    if (state.actorIsOurs) state.oursHp = state.oursPriorHp = o.maxHp;
+    else state.theirsHp = state.theirsPriorHp = t.maxHp;
+    state.currentAnim = { style: "None", moveType: "", actorIsOurs: state.actorIsOurs, ultraEffective: false, critical: false, missed: false };
+    document.getElementById("npMsg").textContent = `換場登場：${state.actorIsOurs ? o.display : t.display} 彈跳入場！`;
+    document.getElementById("npMeta").textContent = "登場 Overshoot 彈性曲線位移＋腳下落塵擴散環";
+  } else if (kind === "faint") {
+    if (state.actorIsOurs) { state.theirsPriorHp = Math.max(40, state.theirsHp); state.theirsHp = 0; }
+    else { state.oursPriorHp = Math.max(40, state.oursHp); state.oursHp = 0; }
+    state.currentAnim = { style: "None", moveType: "", actorIsOurs: state.actorIsOurs, ultraEffective: false, critical: false, missed: false };
+    document.getElementById("npMsg").textContent = `${state.actorIsOurs ? t.display : o.display} 倒下了！`;
+    document.getElementById("npMeta").textContent = "HP 歸零：角色傾斜 ±28° 倒地沉落並淡出";
+  } else if (kind === "revive") {
+    state.oursId = "ZhangGuangLe";
+    selOurs.value = "ZhangGuangLe";
+    syncFighters(false);
+    const zgl = MONSTERS_BY_ID["ZhangGuangLe"];
+    state.oursPriorHp = 0;
+    state.oursHp = zgl.maxHp;
+    state.currentAnim = { style: "Revive", moveType: "Steel", actorIsOurs: true, ultraEffective: false, critical: false, missed: false };
+    document.getElementById("npMsg").textContent = "奶屎觸發特性【張光樂】，張光樂滿血復活了！";
+    document.getElementById("npMeta").textContent = "動畫類型：Revive｜降下雙層金色聖光柱＋8 顆上升星芒 ✦";
+  }
+}
+
+// =========================================================================
+// 1:1 PORT OF gui/Canvas.cpp & gui/Screen.cpp RENDERING
+// =========================================================================
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+
+function roundRectPath(x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+function fillBox(x, y, w, h, hex, a = 1, r = 0) {
+  ctx.fillStyle = rgba(hex, a);
+  if (r <= 0) { ctx.fillRect(x, y, w, h); return; }
+  roundRectPath(x, y, w, h, r);
+  ctx.fill();
+}
+function strokeBox(x, y, w, h, hex, a = 1, r = 0, lw = 1) {
+  ctx.strokeStyle = rgba(hex, a);
+  ctx.lineWidth = lw;
+  if (r <= 0) { ctx.strokeRect(x, y, w, h); return; }
+  roundRectPath(x, y, w, h, r);
+  ctx.stroke();
+}
+function fillEllipse(x, y, w, h, hex, a = 1) {
+  ctx.fillStyle = rgba(hex, a);
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, y + h / 2, Math.max(0.1, w / 2), Math.max(0.1, h / 2), 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+function strokeEllipse(x, y, w, h, hex, a = 1, lw = 2) {
+  ctx.strokeStyle = rgba(hex, a);
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, y + h / 2, Math.max(0.1, w / 2), Math.max(0.1, h / 2), 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+function drawLine(x1, y1, x2, y2, hex, a = 1, lw = 2) {
+  ctx.strokeStyle = rgba(hex, a);
+  ctx.lineWidth = lw;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+function drawPolyline(pts, hex, a = 1, lw = 2) {
+  if (pts.length < 2) return;
+  ctx.strokeStyle = rgba(hex, a);
+  ctx.lineWidth = lw;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.stroke();
+}
+function drawPolygon(pts, hex, a = 1) {
+  if (pts.length < 3) return;
+  ctx.fillStyle = rgba(hex, a);
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  ctx.fill();
+}
+function drawText(x, y, txt, size, hex, a = 1, bold = false, align = "left") {
+  ctx.fillStyle = rgba(hex, a);
+  ctx.font = `${bold ? "700" : "400"} ${size}px "PingFang TC", "Noto Sans TC", sans-serif`;
+  ctx.textBaseline = "top";
+  ctx.textAlign = align;
+  ctx.fillText(txt, x, y);
+  ctx.textAlign = "left";
+}
+
+function drawProceduralSprite(x, y, scale, type, name, facingRight, faint, flash, sx, sy, angleRad, opacityScale) {
+  let seed = 0;
+  for (let i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) >>> 0;
+  const longEars = name === "MilkRabbit";
+  const bottle = name === "MilkBottle" || name === "MilkTea" || name === "SoyMilk";
+  const fish = name === "MilkFish";
+  const tall = bottle || name === "MilkEgg" || seed % 3 === 0;
+  const bodyW = bottle ? 75 : 88 + (seed % 26);
+  const bodyH = bottle ? 103 : (tall ? 86 : 64) + (Math.floor(seed / 29) % 21);
+  const outline = 0x10172f;
+  const main = faint ? 0x637184 : typeHex(type);
+
+  ctx.save();
+  ctx.globalAlpha = (faint ? 0.42 : 1.0) * opacityScale;
+  const anchorX = x;
+  const anchorY = y + 51 * scale;
+  ctx.translate(anchorX, anchorY);
+  if (angleRad) ctx.rotate(-angleRad);
+  if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.translate(-anchorX, -anchorY);
+
+  const dir = facingRight ? 1 : -1;
+  const pt = (px, py) => [x + px * scale * dir, y + py * scale];
+  const oval = (px, py, w, h, hex, a = 1) => {
+    const [cx, cy] = pt(px, py);
+    fillEllipse(cx - w * scale / 2, cy - h * scale / 2, w * scale, h * scale, hex, a);
+  };
+  const poly = (pts, hex, a = 1) => drawPolygon(pts.map(([px, py]) => pt(px, py)), hex, a);
+
+  poly([[-34,15],[-79,-6],[-90,-43],[-58,-25],[-48,-31],[-43,-1]], outline);
+  poly([[-39,7],[-76,-12],[-83,-34],[-58,-20],[-51,-23],[-46,0]], main);
+  const crest = -bodyH / 2;
+  const rise = 24 + (seed % 22);
+  poly([[-44,crest+19],[-56,crest-rise],[-18,crest-8],[-7,crest+19]], outline);
+  poly([[-39,crest+11],[-48,crest-rise+11],[-20,crest-3],[-14,crest+11]], main);
+  poly([[0,crest+10],[13,crest-rise-7],[39,crest-9],[42,crest+18]], outline);
+  poly([[7,crest+9],[15,crest-rise+4],[34,crest-5],[37,crest+9]], main);
+
+  for (const foot of [-29, 27]) {
+    oval(foot, bodyH / 2 - 2, 40, 36, outline);
+    oval(foot + 2, bodyH / 2 - 2, 30, 26, main);
+  }
+  oval(0, 0, bodyW + 12, bodyH + 12, outline);
+  oval(0, 0, bodyW, bodyH, main);
+  oval(-11, 13, bodyW * 0.62, bodyH * 0.56, 0xffffff, 0.25);
+  oval(34, 0, 37, 37, outline);
+  oval(34, 0, 29, 29, main);
+  oval(10, -9, 12, faint ? 4 : 17, outline);
+  oval(37, -8, 11, faint ? 4 : 15, outline);
+  if (!faint) {
+    oval(12, -12, 4, 5, 0xf4fbff);
+    oval(38, -11, 4, 5, 0xf4fbff);
+  }
+  oval(24, 6, 14, 5, outline);
+  oval(9, 8, 12, 5, 0xff688c, 0.65);
+
+  if (type === "Electric") {
+    poly([[-28,-13],[-13,-13],[-22,3],[-12,3],[-30,24],[-26,8],[-37,8]], 0x8555a0);
+  } else if (type === "Grass") {
+    oval(-27,-9,19,11,0x2b8f75);
+    oval(-17,-1,13,8,0x2b8f75);
+  } else {
+    for (let i = 0; i < 2 + (seed % 3); i++) {
+      oval(-32 + i * 6, -14 + (i % 2 === 0 ? 0 : 7), 6, 6, 0x59305f, 0.6);
+    }
+  }
+  if (flash > 0) oval(0, 0, bodyW, bodyH, 0xffffff, flash * 0.5);
+  ctx.restore();
+}
+
+function drawPortrait(x, y, scale, type, id, facingRight, faint, flash, sx = 1, sy = 1, angleRad = 0, opacityScale = 1) {
+  const img = portraitImgs[id];
+  if (!img || !img.complete || img.naturalWidth === 0) {
+    drawProceduralSprite(x, y, scale, type, id, facingRight, faint, flash, sx, sy, angleRad, opacityScale);
+    return;
+  }
+  const side = 114 * scale;
+  const rx = x - side / 2;
+  const ry = y + 51 * scale - side;
+  const anchorX = x;
+  const anchorY = ry + side;
+  const opacity = (faint ? 0.42 : 1.0) * opacityScale;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.translate(anchorX, anchorY);
+  if (angleRad !== 0) ctx.rotate(-angleRad);
+  if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+  ctx.translate(-anchorX, -anchorY);
+  ctx.drawImage(img, rx, ry, side, side);
+  if (flash > 0) {
+    ctx.globalCompositeOperation = "source-atop";
+    // Soft flash overlay clipped roughly to portrait box
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = flash * 0.48 * opacity;
+    ctx.drawImage(img, rx, ry, side, side);
+  }
+  ctx.restore();
+}
+
+function drawAmbientField() {
+  const clk = state.idleClock;
+  if (state.env.rain) {
+    fillBox(0, 74, 1100, 406, 0x3888d4, 0.14);
+    for (let i = 0; i < 24; i++) {
+      const phase = (clk * 1.65 + i * 0.193) % 1;
+      const rx = ((i * 53 + 180 - phase * 190) % 1100 + 1100) % 1100;
+      const ry = 74 + phase * 406;
+      drawLine(rx, ry, rx - 14, ry + 32, 0x9cd8ff, 0.42, 1.5);
+    }
+  }
+  if (state.env.electric) {
+    fillEllipse(110, 384, 880, 74, 0xffe066, 0.09);
+    for (let i = 0; i < 6; i++) {
+      const pulse = Math.sin(clk * 9 + i * 1.4);
+      if (pulse < 0.15) continue;
+      const bx = 175 + i * 142;
+      const by = 410 + (i % 2) * 14;
+      drawPolyline([[bx, by], [bx + 18, by - 9], [bx + 30, by + 5], [bx + 48, by - 6]], 0xffe875, 0.55 * pulse, 2.0);
+    }
+  }
+  if (state.env.trickRoom) {
+    const glow = 0.16 + 0.08 * Math.sin(clk * 3.5);
+    fillBox(0, 74, 1100, 406, 0x8e3bd6, glow * 0.45);
+    for (let gx = 90; gx < 1100; gx += 120) drawLine(gx, 74, gx, 480, 0xd98cff, glow, 1);
+    for (let gy = 120; gy < 480; gy += 80) drawLine(0, gy, 1100, gy, 0xd98cff, glow, 1);
+  }
+
+  const drawSideField = (f, ours) => {
+    const cx = ours ? 255 : 847;
+    const baseY = ours ? 412 : 388;
+    if (f.tailwind) {
+      const shift = (clk * 90) % 56;
+      const dir = ours ? 1 : -1;
+      for (let i = 0; i < 3; i++) {
+        const wy = baseY - 120 + i * 38;
+        const wx = cx - dir * (115 - shift * 0.4);
+        drawPolyline([[wx, wy], [wx + dir * 24, wy - 6], [wx + dir * 48, wy]], 0x8ef2ff, 0.45, 2);
+      }
+    }
+    if (f.screen) {
+      const sx = cx + (ours ? 92 : -106);
+      fillBox(sx, baseY - 150, 14, 138, 0xffdf73, 0.28, 6);
+      strokeBox(sx, baseY - 150, 14, 138, 0xffdf73, 0.72, 6, 1.5);
+    }
+    for (let k = 0; k < f.spikes; k++) {
+      const px = cx - 72 + k * 72;
+      const py = baseY + 6;
+      drawPolygon([[px, py - 14], [px - 10, py + 4], [px + 10, py + 4]], 0xcad7e8, 0.9);
+    }
+    if (f.rocks) {
+      for (let k = 0; k < 3; k++) {
+        const bob = Math.sin(clk * 3 + k * 2.1) * 4;
+        const rx = cx - 95 + k * 95;
+        const ry = baseY - 18 + (k === 1 ? -10 : 0) + bob;
+        drawPolygon([[rx - 10, ry], [rx - 3, ry - 9], [rx + 9, ry - 5], [rx + 7, ry + 7], [rx - 5, ry + 8]], 0xc89d6c, 0.88);
+      }
+    }
+  };
+  drawSideField(state.oursField, true);
+  drawSideField(state.theirsField, false);
+}
+
+function drawStatusVfx(status, attracted, alive, cx, cy) {
+  if (!alive) return;
+  const clk = state.idleClock;
+  if (status === "Poison" || status === "Toxic") {
+    const col = status === "Toxic" ? 0xb64cff : 0xd485ff;
+    for (let i = 0; i < 4; i++) {
+      const p = (clk * 0.75 + i * 0.25) % 1;
+      const bx = cx - 44 + i * 28 + Math.sin(clk * 4 + i) * 6;
+      const by = cy + 28 - p * 88;
+      const r = 6 + (i % 2) * 4;
+      fillEllipse(bx - r, by - r, r * 2, r * 2, col, (1 - p) * 0.72);
+    }
+  } else if (status === "Burn") {
+    for (let i = 0; i < 4; i++) {
+      const p = (clk * 1.4 + i * 0.27) % 1;
+      const fx = cx - 40 + i * 26;
+      const fy = cy + 36 - p * 54;
+      drawPolygon([[fx, fy - 14], [fx - 7, fy + 4], [fx + 7, fy + 4]], i % 2 === 0 ? 0xff7043 : 0xffca45, (1 - p) * 0.85);
+    }
+  } else if (status === "Paralysis") {
+    if (Math.sin(clk * 13) > 0.25) {
+      drawPolyline([[cx - 54, cy - 22], [cx - 34, cy - 36], [cx - 26, cy - 16], [cx - 8, cy - 28]], 0xffe666, 0.88, 2.5);
+      drawPolyline([[cx + 22, cy - 4], [cx + 42, cy - 18], [cx + 36, cy + 4], [cx + 56, cy - 8]], 0xffe666, 0.88, 2.5);
+    }
+  } else if (status === "Freeze") {
+    const hex = [[cx, cy - 78], [cx + 62, cy - 42], [cx + 56, cy + 42], [cx, cy + 62], [cx - 56, cy + 42], [cx - 62, cy - 42]];
+    drawPolygon(hex, 0x8ef2ff, 0.30);
+    drawPolyline([...hex, hex[0]], 0xd4fbff, 0.75, 2.0);
+  } else if (status === "Sleep") {
+    for (let i = 0; i < 2; i++) {
+      const p = (clk * 0.55 + i * 0.5) % 1;
+      const zx = cx + 28 + p * 26;
+      const zy = cy - 68 - p * 44;
+      drawText(zx, zy, i === 0 ? "Z" : "z", 18 - i * 4, 0xc2d8ff, (1 - p) * 0.9, true);
+    }
+  }
+  if (attracted) {
+    for (let i = 0; i < 3; i++) {
+      const p = (clk * 0.65 + i * 0.33) % 1;
+      const hx = cx - 32 + i * 32 + Math.sin(clk * 3 + i) * 7;
+      const hy = cy - 52 - p * 46;
+      drawText(hx, hy, "♥", 15, 0xff87cc, (1 - p) * 0.92, true);
+    }
+  }
+}
+
+function drawStarburst(cx, cy, innerR, outerR, rays, rot, hex, a, lw) {
+  for (let i = 0; i < rays; i++) {
+    const ang = rot + i * (Math.PI * 2 / rays);
+    const rOut = (i % 2 === 0) ? outerR : outerR * 0.68;
+    drawLine(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR,
+             cx + Math.cos(ang) * rOut, cy + Math.sin(ang) * rOut, hex, a, lw);
+  }
+}
+
+function drawAttackVfx() {
+  if (state.age >= STEP_DURATION || state.currentAnim.style === "None") return;
+  const a = state.currentAnim;
+  const t = clamp(state.age / STEP_DURATION, 0, 1);
+  const startX = a.actorIsOurs ? 295 : 807;
+  const startY = a.actorIsOurs ? 320 : 298;
+  const endX = a.actorIsOurs ? 847 : 255;
+  const endY = a.actorIsOurs ? 308 : 330;
+  const actorX = a.actorIsOurs ? 255 : 847;
+  const actorY = a.actorIsOurs ? 334 : 311;
+  const tone = a.moveType ? typeHex(a.moveType) : 0x6ef0c8;
+  const superGreen = 0x6ef0a4;
+  const debuffRed = 0xff7e88;
+
+  if (a.style === "GiantBlade") {
+    const dim = Math.sin(t * Math.PI) * 0.48;
+    fillBox(0, 74, 1100, 406, 0x050814, dim);
+    if (t >= 0.08 && t <= 0.82) {
+      const lf = Math.sin(clamp((t - 0.08) / 0.74, 0, 1) * Math.PI);
+      for (let i = 0; i < 16; i++) {
+        const ang = i * (Math.PI * 2 / 16) + 0.14;
+        drawLine(endX + Math.cos(ang) * 145, endY + Math.sin(ang) * 110,
+                 endX + Math.cos(ang) * 310, endY + Math.sin(ang) * 220,
+                 i % 2 === 0 ? 0xffdf73 : 0xcce6ff, 0.28 * lf, 2);
+      }
+    }
+    if (t >= 0.14 && t <= 0.90) {
+      const p1 = clamp((t - 0.14) / 0.28, 0, 1);
+      const fade = t > 0.60 ? Math.max(0, 1 - (t - 0.60) / 0.30) : 1;
+      const span1 = 152 * p1;
+      drawLine(endX - span1, endY - span1 * 0.82, endX + span1, endY + span1 * 0.82, 0xffc845, 0.42 * fade, 22);
+      drawLine(endX - span1, endY - span1 * 0.82, endX + span1, endY + span1 * 0.82, 0xfff4c2, 0.96 * fade, 10);
+      drawLine(endX - span1, endY - span1 * 0.82, endX + span1, endY + span1 * 0.82, 0xffffff, fade, 4.5);
+      if (t >= 0.24) {
+        const p2 = clamp((t - 0.24) / 0.26, 0, 1);
+        const span2 = 146 * p2;
+        drawLine(endX + span2, endY - span2 * 0.82, endX - span2, endY + span2 * 0.82, 0x7ec8ff, 0.40 * fade, 20);
+        drawLine(endX + span2, endY - span2 * 0.82, endX - span2, endY + span2 * 0.82, 0xd8ecff, 0.96 * fade, 9);
+        drawLine(endX + span2, endY - span2 * 0.82, endX - span2, endY + span2 * 0.82, 0xffffff, fade, 4);
+      }
+      if (t >= 0.34) {
+        const p3 = clamp((t - 0.34) / 0.22, 0, 1);
+        const span3 = 175 * p3;
+        drawLine(endX - span3, endY, endX + span3, endY, 0xffe27a, 0.50 * fade, 14);
+        drawLine(endX - span3, endY, endX + span3, endY, 0xffffff, fade, 4.5);
+      }
+      const r1 = 26 + p1 * 126;
+      const r2 = 14 + p1 * 88;
+      fillEllipse(endX - r2 * 0.7, endY - r2 * 0.5, r2 * 1.4, r2, 0xfff4c2, 0.22 * fade);
+      strokeEllipse(endX - r1, endY - r1 * 0.65, r1 * 2, r1 * 1.3, 0xffdf73, 0.88 * fade, 4);
+      strokeEllipse(endX - r2, endY - r2 * 0.65, r2 * 2, r2 * 1.3, 0xffffff, 0.82 * fade, 2.5);
+      drawStarburst(endX, endY, 12, 54 + p1 * 56, 12, t * 2.2, 0xfff0a6, 0.9 * fade, 2.6);
+      for (let i = 0; i < 12; i++) {
+        const ang = i * 0.5236 + 0.18;
+        const dist = 28 + p1 * (95 + (i % 3) * 28);
+        const sx = endX + Math.cos(ang) * dist;
+        const sy = endY + Math.sin(ang) * dist * 0.78;
+        fillEllipse(sx - 4, sy - 4, 8, 8, i % 2 === 0 ? 0xffdf73 : 0xffffff, 0.92 * fade);
+      }
+    }
+    return;
+  }
+
+  if (a.style === "Revive") {
+    const fade = Math.sin(t * Math.PI);
+    fillBox(0, 74, 1100, 406, 0x1c1608, 0.22 * fade);
+    fillBox(actorX - 96, 74, 192, 385, 0xffc845, 0.16 * fade, 24);
+    fillBox(actorX - 64, 74, 128, 385, 0xffdf73, 0.30 * fade, 18);
+    fillBox(actorX - 28, 74, 56, 385, 0xffffff, 0.46 * fade, 10);
+    const hr = 48 + t * 92;
+    strokeEllipse(actorX - hr, actorY + 52 - hr * 0.22, hr * 2, hr * 0.44, 0xffdf73, 0.9 * fade, 3.2);
+    strokeEllipse(actorX - hr * 0.65, actorY + 52 - hr * 0.14, hr * 1.3, hr * 0.28, 0xffffff, 0.85 * fade, 2);
+    for (let i = 0; i < 14; i++) {
+      const p = (t * 1.45 + i * 0.095) % 1;
+      const mx = actorX - 78 + (i % 7) * 26 + Math.sin(p * Math.PI * 2 + i) * 10;
+      const my = actorY + 68 - p * 255;
+      drawText(mx, my, i % 3 === 0 ? "✦" : "✧", i % 2 === 0 ? 18 : 13, i % 2 === 0 ? 0xfff0a6 : 0xffffff, (1 - p) * 0.96, true);
+    }
+    return;
+  }
+
+  if (a.style === "DragonDance") {
+    const fade = 1 - Math.max(0, (t - 0.68) / 0.32);
+    const gr = 68 + Math.sin(t * 9) * 8;
+    fillEllipse(actorX - gr, actorY + 46 - gr * 0.22, gr * 2, gr * 0.44, 0x44b8ff, 0.18 * fade);
+    strokeEllipse(actorX - gr, actorY + 46 - gr * 0.22, gr * 2, gr * 0.44, 0x7de8ff, 0.85 * fade, 2.8);
+    for (let strand = 0; strand < 3; strand++) {
+      const spiral = [];
+      for (let k = 0; k <= 18; k++) {
+        const u = k / 18;
+        const angle = u * 8.5 + t * 12 + strand * 2.0944;
+        spiral.push([actorX + Math.cos(angle) * (82 - u * 26), actorY + 64 - u * 185]);
+      }
+      const col = strand === 0 ? 0x5ec8ff : (strand === 1 ? 0x7ef5c8 : 0xffffff);
+      drawPolyline(spiral, col, (strand === 2 ? 0.65 : 0.88) * fade, strand === 2 ? 2.2 : 4.2);
+    }
+    for (let i = 0; i < 10; i++) {
+      const u = (t * 1.15 + i * 0.1) % 1;
+      const ang = u * 9 + i * 1.25;
+      const dx = actorX + Math.cos(ang) * (76 - u * 22);
+      const dy = actorY + 58 - u * 180;
+      drawPolygon([[dx, dy - 8], [dx + 6, dy], [dx, dy + 8], [dx - 6, dy]], i % 2 === 0 ? 0x8ef2ff : 0xb8ffdf, (1 - u) * 0.92 * fade);
+    }
+    return;
+  }
+
+  if (a.style === "Priority") {
+    const fade = 1 - t;
+    for (let i = 0; i < 9; i++) {
+      const ly = startY - 68 + i * 17;
+      drawLine(startX - 30, ly, endX + 20, ly, i % 2 === 0 ? tone : 0xffffff, (i % 2 === 0 ? 0.62 : 0.42) * fade, i % 2 === 0 ? 3.2 : 1.8);
+    }
+    if (t > 0.08 && t < 0.46) {
+      const mp = (t - 0.08) / 0.38;
+      const mx = startX + (endX - startX) * mp;
+      const my = startY + (endY - startY) * mp;
+      strokeEllipse(mx - 18, my - 52, 36, 104, 0xffffff, (1 - mp) * 0.78, 3);
+    }
+    if (t > 0.18 && t < 0.78) {
+      const p = (t - 0.18) / 0.60;
+      const r = 20 + p * 96;
+      strokeEllipse(endX - r, endY - r * 0.65, r * 2, r * 1.3, 0xfff0a6, (1 - p) * 0.95, 3.6);
+      strokeEllipse(endX - r * 0.62, endY - r * 0.42, r * 1.24, r * 0.84, tone, (1 - p) * 0.88, 2.4);
+      drawStarburst(endX, endY, 10, 42 + p * 54, 8, p * 1.8, 0xffffff, (1 - p) * 0.92, 2.8);
+    }
+    return;
+  }
+
+  if (a.style === "Contact" || a.style === "HighJumpKick") {
+    if (a.missed && t > 0.30) {
+      const p = (t - 0.30) / 0.70;
+      const r1 = 18 + p * 76;
+      const r2 = 10 + p * 48;
+      strokeEllipse(actorX - r1, actorY + 26 - r1 * 0.4, r1 * 2, r1 * 0.8, debuffRed, (1 - p) * 0.95, 3.6);
+      strokeEllipse(actorX - r2, actorY + 26 - r2 * 0.4, r2 * 2, r2 * 0.8, 0xffb070, (1 - p) * 0.88, 2.2);
+      for (let i = 0; i < 6; i++) {
+        const ang = i * 1.0472 + 0.2;
+        drawLine(actorX, actorY + 28, actorX + Math.cos(ang) * r1 * 0.9, actorY + 28 + Math.sin(ang) * r1 * 0.38, 0xff9b71, (1 - p) * 0.85, 2.4);
+      }
+      return;
+    }
+    if (t < 0.20) {
+      const wp = t / 0.20;
+      const wr = 56 - wp * 34;
+      strokeEllipse(actorX - wr, actorY - wr * 0.75, wr * 2, wr * 1.5, tone, wp * 0.7, 2.4);
+    }
+    if (t >= 0.18 && t <= 0.48) {
+      const rf = 1 - (t - 0.18) / 0.30;
+      drawLine(startX, startY, endX, endY, tone, 0.38 * rf, 20);
+      drawLine(startX, startY, endX, endY, 0xffffff, 0.52 * rf, 6);
+    }
+    if (t >= 0.22 && t <= 0.80) {
+      const p = (t - 0.22) / 0.58;
+      const big = a.ultraEffective || a.style === "HighJumpKick";
+      const r = 18 + p * (big ? 118 : 86);
+      fillEllipse(endX - r * 0.48, endY - r * 0.36, r * 0.96, r * 0.72, tone, (1 - p) * 0.34);
+      strokeEllipse(endX - r, endY - r * 0.65, r * 2, r * 1.3, tone, (1 - p) * 0.95, big ? 4.4 : 3.2);
+      strokeEllipse(endX - r * 0.65, endY - r * 0.42, r * 1.3, r * 0.84, 0xffffff, (1 - p) * 0.88, 2.2);
+      drawStarburst(endX, endY, 10, 34 + p * (big ? 78 : 56), 10, 0.35 + p * 0.8, 0xffe8a6, (1 - p) * 0.95, 3);
+      for (let i = 0; i < 8; i++) {
+        const ang = i * 0.7854 + 0.4;
+        const dist = 22 + p * (big ? 108 : 78);
+        const sx = endX + Math.cos(ang) * dist;
+        const sy = endY + Math.sin(ang) * dist * 0.75;
+        fillEllipse(sx - 4, sy - 4, 8, 8, i % 2 === 0 ? tone : 0xffffff, (1 - p) * 0.9);
+      }
+    }
+    return;
+  }
+
+  if (a.style === "Ranged" || a.style === "Ultimate") {
+    const ult = a.style === "Ultimate";
+    if (ult) {
+      const dim = Math.sin(t * Math.PI) * 0.42;
+      fillBox(0, 74, 1100, 406, 0x050918, dim);
+      fillEllipse(actorX - 115, actorY - 95, 230, 190, tone, dim * 0.32);
+    }
+    if (t < 0.24) {
+      const p = t / 0.24;
+      const r = 10 + p * (ult ? 34 : 24);
+      fillEllipse(startX - r * 1.4, startY - r * 1.4, r * 2.8, r * 2.8, tone, 0.32 * p);
+      fillEllipse(startX - r, startY - r, r * 2, r * 2, tone, 0.82 * p);
+      fillEllipse(startX - r * 0.5, startY - r * 0.5, r, r, 0xffffff, 0.92 * p);
+      for (let i = 0; i < 6; i++) {
+        const ang = i * 1.0472 + p * 2.6;
+        const d = (1 - p) * (ult ? 88 : 62);
+        fillEllipse(startX + Math.cos(ang) * d - 4, startY + Math.sin(ang) * d - 4, 8, 8, 0xffffff, 0.85 * p);
+      }
+    } else if (t < 0.64) {
+      const p = (t - 0.24) / 0.40;
+      const curX = startX + (endX - startX) * p;
+      const curY = startY + (endY - startY) * p;
+      if (a.moveType === "Electric") {
+        const bolt = [[startX, startY]], fork = [[startX, startY]];
+        for (let s = 1; s <= 7; s++) {
+          const u = (s / 8) * p;
+          const bx = startX + (endX - startX) * u;
+          const by = startY + (endY - startY) * u;
+          bolt.push([bx, by + (s % 2 === 0 ? -26 : 26)]);
+          fork.push([bx, by + (s % 2 === 0 ? 18 : -18)]);
+        }
+        bolt.push([curX, curY]); fork.push([curX, curY]);
+        drawPolyline(bolt, 0xffc830, 0.42, 15);
+        drawPolyline(bolt, 0xffe066, 0.96, 7.5);
+        drawPolyline(bolt, 0xffffff, 0.98, 3);
+        drawPolyline(fork, 0x9ee7ff, 0.72, 2.4);
+      } else if (a.moveType === "Ice") {
+        drawLine(startX, startY, curX, curY, 0x4fd8ff, 0.38, ult ? 28 : 20);
+        drawLine(startX, startY, curX, curY, 0x8ef2ff, 0.90, ult ? 15 : 11);
+        drawLine(startX, startY, curX, curY, 0xffffff, 0.98, 5);
+        const shards = ult ? 12 : 6;
+        for (let s = 1; s <= shards; s++) {
+          const u = (s / (shards + 0.5)) * p;
+          const ix = startX + (endX - startX) * u;
+          const iy = startY + (endY - startY) * u + (ult ? Math.sin(s * 2.1 + t * 14) * 28 : 0);
+          drawPolygon([[ix, iy - 15], [ix + 10, iy], [ix, iy + 15], [ix - 10, iy]], 0xe0fcff, 0.92);
+        }
+      } else if (a.moveType === "Water") {
+        if (ult) {
+          drawLine(startX, startY, curX, curY, 0x2ba8ff, 0.42, 30);
+          drawLine(startX, startY, curX, curY, 0x78dcff, 0.88, 16);
+          drawLine(startX, startY, curX, curY, 0xffffff, 0.92, 6);
+        }
+        for (let w = 0; w < 5; w++) {
+          const wp = clamp(p - w * 0.08, 0, 1);
+          const wx = startX + (endX - startX) * wp;
+          const wy = startY + (endY - startY) * wp - Math.sin(wp * Math.PI) * (ult ? 22 : 38);
+          const r = (ult ? 30 : 24) - w * 3;
+          fillEllipse(wx - r, wy - r, r * 2, r * 2, w % 2 === 0 ? 0x45bfff : 0xb8ecff, 0.82 - w * 0.08);
+          strokeEllipse(wx - r * 1.15, wy - r * 0.7, r * 2.3, r * 1.4, 0xffffff, 0.55, 1.8);
+        }
+      } else if (ult && a.moveType === "Ground") {
+        drawLine(startX, startY + 55, curX, endY + 55, 0xe3b178, 0.75, 8);
+        for (let k = 0; k < 5; k++) {
+          const kp = clamp(p * 1.35 - k * 0.15, 0, 1);
+          if (kp <= 0) continue;
+          const px = endX - 96 + k * 48;
+          const ph = (58 + (k % 2) * 32) * Math.sin(kp * Math.PI);
+          drawPolygon([[px, endY + 62 - ph], [px - 18, endY + 62], [px + 18, endY + 62]], k % 2 === 0 ? 0xd99652 : 0xffb35c, 0.9);
+          drawPolygon([[px, endY + 62 - ph * 0.7], [px - 8, endY + 62], [px + 8, endY + 62]], 0xffe6a6, 0.72);
+        }
+      } else if (ult && a.moveType === "Grass") {
+        for (let k = 0; k < 14; k++) {
+          const lp = clamp(p * 1.2 - (k % 5) * 0.06, 0, 1);
+          const lx = startX + (endX - startX) * lp + Math.cos(t * 16 + k) * 26;
+          const ly = startY + (endY - startY) * lp + Math.sin(t * 16 + k * 1.3) * 34;
+          drawPolygon([[lx + 14, ly], [lx, ly - 7], [lx - 14, ly], [lx, ly + 7]], k % 2 === 0 ? 0x6ef0a4 : 0xc8ff88, 0.92);
+        }
+      } else if (ult && a.moveType === "Flying") {
+        for (let r = 0; r < 4; r++) {
+          const rp = clamp(p - r * 0.10, 0, 1);
+          const rx = startX + (endX - startX) * rp;
+          const ry = startY + (endY - startY) * rp;
+          const rad = 26 + r * 12;
+          strokeEllipse(rx - rad, ry - rad * 1.3, rad * 2, rad * 2.6, r % 2 === 0 ? 0x9ac7ff : 0xffffff, 0.75, 3.2);
+        }
+      } else if (ult && a.moveType === "Fire") {
+        for (let tr = 6; tr >= 1; tr--) {
+          const tp = Math.max(0, p - tr * 0.055);
+          const tx = startX + (endX - startX) * tp;
+          const ty = startY + (endY - startY) * tp + Math.sin(t * 22 + tr) * 10;
+          const trR = 30 - tr * 3.2;
+          fillEllipse(tx - trR, ty - trR, trR * 2, trR * 2, tr % 2 === 0 ? 0xff5733 : 0xffb833, 0.72 - tr * 0.08);
+        }
+        fillEllipse(curX - 34, curY - 34, 68, 68, 0xff7043, 0.95);
+        fillEllipse(curX - 18, curY - 18, 36, 36, 0xfff0a6, 0.98);
+      } else {
+        for (let tr = 6; tr >= 1; tr--) {
+          const tp = Math.max(0, p - tr * 0.055);
+          const tx = startX + (endX - startX) * tp;
+          const ty = startY + (endY - startY) * tp;
+          const trR = (ult ? 26 : 18) - tr * 2.3;
+          fillEllipse(tx - trR, ty - trR, trR * 2, trR * 2, tone, 0.62 - tr * 0.08);
+        }
+        const r = ult ? 32 : 22;
+        fillEllipse(curX - r * 1.4, curY - r * 1.4, r * 2.8, r * 2.8, tone, 0.30);
+        fillEllipse(curX - r, curY - r, r * 2, r * 2, tone, 0.94);
+        fillEllipse(curX - r * 0.5, curY - r * 0.5, r, r, 0xffffff, 0.95);
+        for (let sat = 0; sat < 2; sat++) {
+          const ang = t * 18 + sat * Math.PI;
+          fillEllipse(curX + Math.cos(ang) * (r + 12) - 5, curY + Math.sin(ang) * (r + 12) - 5, 10, 10, 0xffffff, 0.9);
+        }
+      }
+    }
+    if (t >= 0.50) {
+      const p = (t - 0.50) / 0.50;
+      const r = 22 + p * (ult ? 138 : 94);
+      fillEllipse(endX - r * 0.55, endY - r * 0.42, r * 1.1, r * 0.84, tone, (1 - p) * (ult ? 0.42 : 0.30));
+      strokeEllipse(endX - r, endY - r * 0.65, r * 2, r * 1.3, tone, (1 - p) * 0.95, ult ? 4.5 : 3.4);
+      strokeEllipse(endX - r * 0.65, endY - r * 0.42, r * 1.3, r * 0.84, 0xffffff, (1 - p) * 0.88, 2.4);
+      drawStarburst(endX, endY, 12, 36 + p * (ult ? 95 : 58), ult ? 12 : 8, p * 1.4, ult ? 0xfff0a6 : tone, (1 - p) * 0.92, ult ? 3.2 : 2.4);
+      const cnt = ult ? 12 : 8;
+      for (let i = 0; i < cnt; i++) {
+        const ang = i * (Math.PI * 2 / cnt) + 0.3;
+        const dist = 24 + p * (ult ? 126 : 84);
+        const sx = endX + Math.cos(ang) * dist;
+        const sy = endY + Math.sin(ang) * dist * 0.72;
+        fillEllipse(sx - 5, sy - 5, 10, 10, i % 2 === 0 ? tone : 0xffffff, (1 - p) * 0.9);
+      }
+    }
+    return;
+  }
+
+  if (a.style === "Drain") {
+    if (t < 0.35) {
+      const tp = t / 0.35;
+      const r = 20 + tp * 48;
+      strokeEllipse(endX - r, endY - r * 0.65, r * 2, r * 1.3, superGreen, (1 - tp) * 0.85, 2.8);
+    }
+    for (let i = 0; i < 7; i++) {
+      const p = clamp((t - i * 0.065) / 0.56, 0, 1);
+      if (p <= 0 || p >= 1) continue;
+      const arcSign = (i % 2 === 0) ? -1 : 0.7;
+      for (let tr = 2; tr >= 0; tr--) {
+        const tp = Math.max(0, p - tr * 0.05);
+        const dx = endX + (startX - endX) * tp;
+        const dy = endY + (startY - endY) * tp + arcSign * Math.sin(tp * Math.PI) * 68;
+        const r = 11 - tr * 2.8;
+        fillEllipse(dx - r, dy - r, r * 2, r * 2, tr === 0 ? 0xffffff : superGreen, 0.92 - tr * 0.24);
+      }
+    }
+    if (t > 0.45) {
+      const hp = (t - 0.45) / 0.55;
+      const hr = 24 + hp * 68;
+      strokeEllipse(actorX - hr, actorY - hr * 0.7, hr * 2, hr * 1.4, superGreen, (1 - hp) * 0.85, 3);
+    }
+    return;
+  }
+
+  if (a.style === "Buff") {
+    const fade = 1 - Math.max(0, (t - 0.68) / 0.32);
+    const gr = 62 + t * 24;
+    fillEllipse(actorX - gr, actorY + 50 - gr * 0.22, gr * 2, gr * 0.44, superGreen, 0.22 * fade);
+    strokeEllipse(actorX - gr, actorY + 50 - gr * 0.22, gr * 2, gr * 0.44, 0x9effc8, 0.90 * fade, 2.6);
+    for (let i = 0; i < 5; i++) {
+      const bx = actorX - 60 + i * 30;
+      const by = actorY + 62 - t * 158 - (i % 2) * 18;
+      fillBox(bx - 6, by, 12, 82, i % 2 === 0 ? superGreen : 0xffe066, 0.36 * fade, 6);
+      drawText(bx - 8, by - 18, "▲", 18, i % 2 === 0 ? superGreen : 0xfff0a6, 0.98 * fade, true);
+    }
+    return;
+  }
+
+  if (a.style === "Debuff") {
+    const fade = 1 - Math.max(0, (t - 0.68) / 0.32);
+    for (let ring = 0; ring < 3; ring++) {
+      const rp = (t * 1.3 + ring * 0.33) % 1;
+      const r = 92 - rp * 54;
+      strokeEllipse(endX - r, endY - r * 0.55, r * 2, r * 1.1, ring % 2 === 0 ? debuffRed : 0xb64cff, (1 - rp) * 0.85 * fade, 2.8);
+    }
+    for (let i = 0; i < 5; i++) {
+      const bx = endX - 60 + i * 30;
+      const by = endY - 108 + t * 124 + (i % 2) * 14;
+      drawText(bx - 8, by, "▼", 18, i % 2 === 0 ? debuffRed : 0xd485ff, 0.96 * fade, true);
+    }
+    return;
+  }
+
+  if (a.style === "Heal") {
+    const fade = Math.sin(t * Math.PI);
+    fillEllipse(actorX - 78, actorY - 78, 156, 156, superGreen, 0.16 * fade);
+    for (let ring = 0; ring < 2; ring++) {
+      const rp = clamp(t * 1.2 - ring * 0.25, 0, 1);
+      const r = 56 + rp * 22;
+      const ry = actorY + 54 - rp * 130;
+      strokeEllipse(actorX - r, ry - r * 0.24, r * 2, r * 0.48, 0xa6ffd4, (1 - rp) * 0.85, 2.4);
+    }
+    for (let i = 0; i < 10; i++) {
+      const p = clamp(t * 1.30 - i * 0.06, 0, 1);
+      if (p <= 0 || p >= 1) continue;
+      const hx = actorX - 66 + (i % 5) * 33 + Math.sin(p * Math.PI * 2 + i) * 8;
+      const hy = actorY + 52 - p * 142;
+      drawText(hx, hy, i % 3 === 0 ? "✦" : "✚", i % 2 === 0 ? 17 : 13, i % 3 === 0 ? 0xfff0a6 : superGreen, (1 - p) * 0.98, true);
+    }
+    return;
+  }
+
+  if (a.style === "Guard") {
+    const fade = Math.sin(t * Math.PI);
+    const gx = actorX + (a.actorIsOurs ? 74 : -74);
+    const outer = [[gx, actorY - 88], [gx + 34, actorY - 46], [gx + 34, actorY + 40],
+                   [gx, actorY + 78], [gx - 34, actorY + 40], [gx - 34, actorY - 46]];
+    const hex = [[gx, actorY - 76], [gx + 26, actorY - 40], [gx + 26, actorY + 34],
+                 [gx, actorY + 66], [gx - 26, actorY + 34], [gx - 26, actorY - 40]];
+    drawPolygon(outer, 0x45d4ff, 0.18 * fade);
+    drawPolygon(hex, 0x7de8ff, 0.38 * fade);
+    drawPolyline([...hex, hex[0]], 0xd6fbff, 0.96 * fade, 3.0);
+    drawLine(gx - 26, actorY - 3, gx + 26, actorY - 3, 0xffffff, 0.55 * fade, 1.5);
+    drawLine(gx, actorY - 76, gx, actorY + 66, 0xffffff, 0.45 * fade, 1.5);
+    const sweepY = actorY - 58 + t * 116;
+    drawLine(gx - 20, sweepY - 12, gx + 20, sweepY + 12, 0xffffff, 0.82 * fade, 4);
+  }
+}
+
+function drawSide(monster, hp, priorHp, changed, ours) {
+  const x = ours ? 38 : 744;
+  const center = ours ? 255 : 847;
+  const y = ours ? 125 : 101;
+  const spriteY = ours ? 334 : 311;
+  const tone = typeHex(monster.type);
+  const blend = clamp(state.age / 0.48, 0, 1);
+  const t = clamp(state.age / STEP_DURATION, 0, 1);
+  const ease = 1 - Math.pow(1 - blend, 3);
+  const delta = changed ? 0 : hp - priorHp;
+  const shownHp = changed ? hp : Math.round(priorHp + delta * ease);
+  const hpColor = shownHp * 10 < monster.maxHp * 3 ? 0xff888c :
+                  shownHp * 10 <= monster.maxHp * 6 ? 0xffe08a : 0x6ef0c8;
+
+  const tempo = monster.speed >= 100 ? 4.2 : monster.speed <= 65 ? 2.4 : 3.2;
+  const breath = shownHp > 0 ? Math.sin(state.idleClock * tempo + (ours ? 0 : 1.7)) : 0;
+  const floatY = (shownHp > 0 && monster.flying) ? (-10 + 6.5 * breath) : 0;
+  let scaleX = (shownHp > 0 && !monster.flying) ? (1 - 0.02 * breath) : 1;
+  let scaleY = (shownHp > 0 && !monster.flying) ? (1 + 0.03 * breath) : 1;
+  let angleRad = 0;
+  let moveX = 0;
+  let moveY = floatY;
+
+  if (changed && state.age < STEP_DURATION) {
+    const overshoot = 1 - Math.pow(1 - blend, 3) * Math.cos(blend * 4.5);
+    moveX += (1 - overshoot) * 68 * (ours ? -1 : 1);
+    if (blend < 0.7) {
+      const dr = 40 + blend * 95;
+      strokeEllipse(center - dr, spriteY + 68 - dr * 0.14, dr * 2, dr * 0.28, 0xdce8ff, (0.7 - blend) * 0.75, 2);
+    }
+  }
+
+  const a = state.currentAnim;
+  const isActor = state.age < STEP_DURATION && a.style !== "None" && (a.actorIsOurs === ours);
+  const dir = ours ? 1 : -1;
+  if (isActor && shownHp > 0) {
+    if (a.style === "Contact") {
+      if (t < 0.18) {
+        const p = t / 0.18;
+        moveX -= dir * 18 * p;
+        scaleX = 0.92; scaleY = 1.08; angleRad = dir * 0.12 * p;
+      } else if (t < 0.42) {
+        const p = (t - 0.18) / 0.24;
+        const s = Math.sin(p * Math.PI);
+        moveX += dir * 175 * s;
+        scaleX = 1 + 0.15 * s; scaleY = 1 - 0.10 * s; angleRad = -dir * 0.18 * s;
+      }
+    } else if (a.style === "Priority") {
+      const dash = t < 0.45 ? Math.sin((t / 0.45) * Math.PI) : 0;
+      moveX += dir * 240 * dash;
+      scaleX = 1 + 0.20 * dash; scaleY = 1 - 0.12 * dash;
+      if (t < 0.50) {
+        for (let ghost = 4; ghost >= 1; ghost--) {
+          const gt = Math.max(0, t - ghost * 0.038);
+          const gdash = Math.sin(clamp(gt / 0.45, 0, 1) * Math.PI);
+          drawPortrait(center + dir * 240 * gdash, spriteY + moveY, ours ? 1.58 : 1.49,
+                       monster.type, monster.id, ours, false, 0.65, 1.15, 0.90, 0, 0.12 * (5 - ghost));
+        }
+      }
+    } else if (a.style === "HighJumpKick") {
+      const arc = t < 0.58 ? Math.sin((t / 0.58) * Math.PI) : 0;
+      moveX += dir * (a.missed ? 280 : 210) * arc;
+      moveY -= 120 * arc;
+      angleRad = -dir * 0.34 * arc;
+      if (t < 0.58) {
+        for (let ghost = 3; ghost >= 1; ghost--) {
+          const gt = Math.max(0, t - ghost * 0.045);
+          const garc = Math.sin(clamp(gt / 0.58, 0, 1) * Math.PI);
+          drawPortrait(center + dir * (a.missed ? 280 : 210) * garc, spriteY + floatY - 120 * garc,
+                       ours ? 1.58 : 1.49, monster.type, monster.id, ours, false,
+                       0.55, 1.06, 0.96, -dir * 0.34 * garc, 0.13 * (4 - ghost));
+        }
+      }
+    } else if (a.style === "Buff" || a.style === "Heal") {
+      const hop = t < 0.45 ? Math.sin((t / 0.45) * Math.PI) : 0;
+      moveY -= 18 * hop;
+      scaleY = 1 + 0.08 * hop; scaleX = 1 - 0.05 * hop;
+    }
+  }
+
+  const hit = delta < 0 && state.age < 0.55;
+  if (hit) {
+    if (state.age < 0.06) {
+      scaleX = 1.14; scaleY = 0.87;
+    } else {
+      const hb = clamp((state.age - 0.06) / 0.46, 0, 1);
+      moveX += Math.sin(hb * 24) * (1 - hb) * (a.ultraEffective ? 22 : 15);
+      scaleX = 1 + 0.18 * (1 - hb);
+      scaleY = 1 - 0.15 * (1 - hb);
+    }
+  }
+
+  const drop = shownHp === 0 ? 28 * ease : 0;
+  if (shownHp === 0) angleRad = (ours ? 0.46 : -0.46) * ease;
+
+  const shadowScale = monster.flying ? (0.86 - 0.06 * breath) : 1;
+  fillEllipse(center - 125 * shadowScale, spriteY + 72, 250 * shadowScale, 31 * shadowScale, 0x101022, 0.65);
+  fillEllipse(center - 93 * shadowScale, spriteY + 72, 186 * shadowScale, 22 * shadowScale, tone, 0.24);
+
+  drawPortrait(center + moveX, spriteY + moveY + drop, ours ? 1.58 : 1.49,
+               monster.type, monster.id, ours, shownHp === 0,
+               hit ? clamp(1 - state.age / 0.45, 0, 1) : 0, scaleX, scaleY, angleRad, 1);
+
+  if (!ours) {
+    drawStatusVfx(state.theirsStatus, state.theirsAttracted, shownHp > 0, center + moveX, spriteY + moveY);
+  }
+
+  if (hit) {
+    const dist = 20 + blend * 36;
+    const spX = center + (ours ? 52 : -52);
+    drawLine(spX, spriteY - 14, spX + dist, spriteY - 32, 0xffe3ac, 0.85, 3);
+    drawLine(spX + 4, spriteY - 7, spX + dist, spriteY + 5, 0xffe3ac, 0.85, 3);
+    drawLine(spX - 4, spriteY - 19, spX - 6, spriteY - 20 - dist, 0xffe3ac, 0.85, 3);
+  }
+  if (delta !== 0 && state.age < STEP_DURATION) {
+    const num = (delta > 0 ? "+" : "−") + Math.abs(delta);
+    drawText(center + 70, spriteY - 76 - blend * 17, num + " 生命值", 24, delta > 0 ? 0x6ef0c8 : 0xffa59c, 1, true);
+  }
+
+  // HUD Panel
+  fillBox(x, y, 318, 113, 0x10182e, 0.94, 12);
+  strokeBox(x, y, 318, 113, tone, 0.47, 12, 1.2);
+  drawText(x + 15, y + 9, ours ? "我方" : "對手", 13, 0x6ef0c8, 1, true);
+  for (let i = 0; i < 3; i++) fillEllipse(x + 253 + 17 * i, y + 15, 9, 9, tone, 1);
+  drawText(x + 14, y + 30, monster.display, 23, 0xf2f6ff, 1, true);
+
+  // Type tag
+  const tLabel = TYPE_ZH[monster.type] + (monster.type2 ? `／${TYPE_ZH[monster.type2]}` : "系");
+  fillBox(x + 191, y + 37, 110, 24, tone, 0.20, 8);
+  drawText(x + 246, y + 42, tLabel, 12.5, tone, 1, true, "center");
+  drawText(x + 15, y + 60, "特性 " + monster.ability, 11, 0x94a6c4, 1, false);
+
+  if (!ours) {
+    const parts = [];
+    if (state.theirsStatus !== "None") parts.push(STATUS_ZH[state.theirsStatus]);
+    if (state.theirsAttracted) parts.push("著迷");
+    if (parts.length) drawText(x + 300, y + 61, parts.join(" · "), 11, 0xffe08a, 1, true, "right");
+  }
+
+  fillBox(x + 15, y + 78, 286, 8, 0x2c3e58, 1, 4);
+  if (shownHp > 0) fillBox(x + 15, y + 78, Math.max(2, 286 * shownHp / monster.maxHp), 8, hpColor, 1, 3);
+  drawText(x + 15, y + 91, "生命值", 12, 0x94a6c4, 1, false);
+  drawText(x + 301, y + 89, `${shownHp} / ${monster.maxHp}`, 13.5, hpColor, 1, true, "right");
+
+  if (state.showStages) {
+    const badges = ours
+      ? [{ t: "攻▲+2", c: 0x6ef0a4 }, { t: "速▲+1", c: 0x6ef0a4 }]
+      : [{ t: "攻▼-1", c: 0xff7e88 }, { t: "特防▼-2", c: 0xff7e88 }];
+    let bx = x;
+    for (const b of badges) {
+      fillBox(bx, y + 118, 66, 20, b.c, 0.2, 6);
+      strokeBox(bx, y + 118, 66, 20, b.c, 0.7, 6, 1);
+      drawText(bx + 33, y + 122, b.t, 11, b.c, 1, true, "center");
+      bx += 72;
+    }
+  }
+}
+
+function renderFrame() {
+  ctx.clearRect(0, 0, 1100, 480);
+  fillBox(0, 0, 1100, 480, 0x0b1122);
+
+  const a = state.currentAnim;
+  const bigShake = a.ultraEffective || a.critical || a.style === "GiantBlade" ||
+                   (a.style === "HighJumpKick" && a.missed);
+  const ultShake = a.style === "Ultimate";
+  const shakeNow = state.age < 0.44 && (bigShake || ultShake);
+  ctx.save();
+  if (shakeNow) {
+    const decay = 1 - state.age / 0.44;
+    const amp = bigShake ? 9.5 : 5.5;
+    ctx.translate(Math.sin(state.age * 72) * amp * decay, Math.cos(state.age * 58) * (amp * 0.68) * decay);
+  }
+
+  // Top bar
+  fillBox(0, 0, 1100, 74, 0x0d152a);
+  drawText(32, 20, "峽谷競技場｜動畫預覽模式", 24, 0xf2f6ff, 1, true);
+  fillBox(446, 19, 208, 35, 0x16223b, 1, 13);
+  drawText(550, 27, a.style === "None" ? "待機預覽中" : `播放：${a.style}`, 16, 0x6ef0c8, 1, true, "center");
+
+  // Arena backdrop
+  const grad = ctx.createLinearGradient(0, 74, 0, 480);
+  grad.addColorStop(0, "#483965");
+  grad.addColorStop(1, "#171f3a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 74, 1100, 406);
+
+  if (arenaImg.complete && arenaImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 74, 1100, 406);
+    ctx.clip();
+    ctx.drawImage(arenaImg, 0, -22, 1100, 619);
+    ctx.restore();
+  }
+  const shade = ctx.createLinearGradient(0, 74, 0, 480);
+  shade.addColorStop(0, "rgba(13,20,40,0.10)");
+  shade.addColorStop(1, "rgba(13,20,40,0.38)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 74, 1100, 406);
+
+  drawAmbientField();
+
+  const o = MONSTERS_BY_ID[state.oursId];
+  const t = MONSTERS_BY_ID[state.theirsId];
+  drawSide(o, state.oursHp, state.oursPriorHp, state.oursChanged, true);
+  drawSide(t, state.theirsHp, state.theirsPriorHp, state.theirsChanged, false);
+  drawAttackVfx();
+
+  // Super effective / Crit banner
+  if (state.age < STEP_DURATION && (a.ultraEffective || a.critical)) {
+    const fade = Math.sin(clamp(state.age / STEP_DURATION, 0, 1) * Math.PI);
+    const label = a.ultraEffective ? "★★ 超級絕佳 ×4！" : "💥 擊中要害！";
+    fillBox(410, 88, 280, 36, 0x1a1405, 0.85 * fade, 10);
+    strokeBox(410, 88, 280, 36, 0xffdf73, 0.9 * fade, 10, 2);
+    drawText(550, 96, label, 18, 0xffdf73, fade, true, "center");
+  }
+
+  ctx.restore();
+}
+
+let lastTs = performance.now();
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000) * (state.slowMo ? 0.45 : 1.0);
+  lastTs = ts;
+  state.idleClock += dt;
+  if (state.age < STEP_DURATION + 0.4) {
+    state.age += dt;
+  } else if (state.loop && state.currentMoveId) {
+    triggerMove(state.currentMoveId);
+  }
+  renderFrame();
+  requestAnimationFrame(loop);
+}
+
+// Event Bindings
+selOurs.onchange = () => { state.oursId = selOurs.value; syncFighters(true); };
+selTheirs.onchange = () => { state.theirsId = selTheirs.value; syncFighters(true); };
+
+document.getElementById("btnSwapChars").onclick = () => {
+  const tmp = state.oursId;
+  state.oursId = state.theirsId;
+  state.theirsId = tmp;
+  selOurs.value = state.oursId;
+  selTheirs.value = state.theirsId;
+  syncFighters(true);
+};
+
+document.getElementById("btnSwapDir").onclick = () => {
+  state.actorIsOurs = !state.actorIsOurs;
+  document.getElementById("dirLabel").textContent = state.actorIsOurs ? "我方 → 對手" : "對手 → 我方";
+  renderPresetMoves();
+};
+
+document.getElementById("btnLoop").onclick = (e) => {
+  state.loop = !state.loop;
+  e.currentTarget.classList.toggle("active", state.loop);
+  e.currentTarget.textContent = `🔁 循環播放：${state.loop ? "開" : "關"}`;
+};
+
+document.getElementById("btnSlow").onclick = (e) => {
+  state.slowMo = !state.slowMo;
+  e.currentTarget.classList.toggle("active", state.slowMo);
+  e.currentTarget.textContent = `🐢 慢動作 0.5x：${state.slowMo ? "開" : "關"}`;
+};
+
+document.getElementById("btnReplay").onclick = () => {
+  if (state.currentAnim.style === "Revive") triggerEvent("revive");
+  else if (state.currentMoveId) triggerMove(state.currentMoveId);
+};
+
+document.getElementById("modUltra").onclick = (e) => {
+  state.modUltra = !state.modUltra;
+  e.currentTarget.classList.toggle("active", state.modUltra);
+};
+document.getElementById("modCrit").onclick = (e) => {
+  state.modCrit = !state.modCrit;
+  e.currentTarget.classList.toggle("active", state.modCrit);
+};
+document.getElementById("modMiss").onclick = (e) => {
+  state.modMiss = !state.modMiss;
+  e.currentTarget.classList.toggle("active", state.modMiss);
+};
+
+document.getElementById("actEntry").onclick = () => triggerEvent("entry");
+document.getElementById("actFaint").onclick = () => triggerEvent("faint");
+document.getElementById("actRevive").onclick = () => triggerEvent("revive");
+document.getElementById("actStages").onclick = (e) => {
+  state.showStages = !state.showStages;
+  e.currentTarget.classList.toggle("active", state.showStages);
+};
+document.getElementById("actResetHp").onclick = () => syncFighters(true);
+
+document.getElementById("envRain").onclick = (e) => { state.env.rain = !state.env.rain; e.currentTarget.classList.toggle("active", state.env.rain); };
+document.getElementById("envElectric").onclick = (e) => { state.env.electric = !state.env.electric; e.currentTarget.classList.toggle("active", state.env.electric); };
+document.getElementById("envTrick").onclick = (e) => { state.env.trickRoom = !state.env.trickRoom; e.currentTarget.classList.toggle("active", state.env.trickRoom); };
+
+document.getElementById("fldTailwind").onclick = (e) => { state.oursField.tailwind = !state.oursField.tailwind; e.currentTarget.classList.toggle("active", state.oursField.tailwind); };
+document.getElementById("fldScreen").onclick = (e) => { state.oursField.screen = !state.oursField.screen; e.currentTarget.classList.toggle("active", state.oursField.screen); };
+document.getElementById("fldSpikes").onclick = (e) => {
+  state.theirsField.spikes = (state.theirsField.spikes + 1) % 4;
+  document.getElementById("spikesNum").textContent = state.theirsField.spikes;
+  e.currentTarget.classList.toggle("active", state.theirsField.spikes > 0);
+};
+document.getElementById("fldRocks").onclick = (e) => { state.theirsField.rocks = !state.theirsField.rocks; e.currentTarget.classList.toggle("active", state.theirsField.rocks); };
+
+document.querySelectorAll("#statusChips [data-status]").forEach(btn => {
+  btn.onclick = () => {
+    state.theirsStatus = btn.dataset.status;
+    document.querySelectorAll("#statusChips [data-status]").forEach(b => b.classList.toggle("active", b === btn));
+  };
+});
+document.getElementById("chipAttract").onclick = (e) => {
+  state.theirsAttracted = !state.theirsAttracted;
+  e.currentTarget.classList.toggle("active", state.theirsAttracted);
+};
+
+// Filter & search
+document.querySelectorAll(".filter-bar [data-filter]").forEach(btn => {
+  btn.onclick = () => {
+    state.filter = btn.dataset.filter;
+    document.querySelectorAll(".filter-bar [data-filter]").forEach(b => b.classList.toggle("active", b === btn));
+    renderCatalog();
+  };
+});
+document.getElementById("moveSearch").oninput = (e) => {
+  state.search = e.target.value;
+  renderCatalog();
+};
+
+// Review checkboxes
+document.getElementById("chkOursSkill").onchange = (e) => {
+  state.review[state.oursId] = state.review[state.oursId] || {};
+  state.review[state.oursId].skill = e.target.checked;
+  saveReview();
+};
+document.getElementById("chkOursAnim").onchange = (e) => {
+  state.review[state.oursId] = state.review[state.oursId] || {};
+  state.review[state.oursId].anim = e.target.checked;
+  saveReview();
+};
+
+document.getElementById("btnExport").onclick = () => {
+  const lines = ["《怪獸對戰》組員技能池與動畫審核回報", ""];
+  for (const m of MONSTERS) {
+    const r = state.review[m.id] || {};
+    lines.push(`- #${m.idx} ${m.display}：技能[${r.skill ? "✅" : "⬜"}] 動畫[${r.anim ? "✅" : "⬜"}]`);
+  }
+  const text = lines.join("\n");
+  navigator.clipboard?.writeText(text).catch(() => {});
+  const toast = document.getElementById("toast");
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+};
+
+// Quick signature demos
+function runDemo(ours, theirs, moveId, opts = {}) {
+  state.oursId = ours; state.theirsId = theirs; state.actorIsOurs = true;
+  selOurs.value = ours; selTheirs.value = theirs;
+  document.getElementById("dirLabel").textContent = "我方 → 對手";
+  state.modMiss = !!opts.miss;
+  state.modUltra = !!opts.ultra;
+  document.getElementById("modMiss").classList.toggle("active", state.modMiss);
+  document.getElementById("modUltra").classList.toggle("active", state.modUltra);
+  syncFighters(true);
+  triggerMove(moveId);
+}
+document.getElementById("demoGiantBlade").onclick = () => runDemo("ZhangGuangLe", "MilkPowder", "Giant Blade");
+document.getElementById("demoHjk").onclick = () => runDemo("MilkRabbit", "MilkPowder", "High Jump Kick");
+document.getElementById("demoHjkMiss").onclick = () => runDemo("MilkRabbit", "MilkPowder", "High Jump Kick", { miss: true });
+document.getElementById("demoDragonDance").onclick = () => runDemo("MilkFish", "MilkDog", "Dragon Dance");
+document.getElementById("demoVelocity").onclick = () => runDemo("MilkBaby", "MilkEgg", "Velocity");
+document.getElementById("demoWhiteout").onclick = () => runDemo("MilkPowder", "MilkBean", "Whiteout", { ultra: true });
+document.getElementById("demoFire").onclick = () => runDemo("MilkDog", "MilkEgg", "Blazing Charge");
+document.getElementById("demoLeaf").onclick = () => runDemo("IndigenousPerson", "MilkFish", "Leaf Tempest");
+document.getElementById("demoEarth").onclick = () => runDemo("MilkBean", "MilkPowder", "Earth Pulse");
+document.getElementById("demoThunder").onclick = () => runDemo("ZhangYi", "MilkTea", "Volt Relay");
+document.getElementById("demoWater").onclick = () => runDemo("MilkTea", "MilkDog", "Water Cannon");
+document.getElementById("demoDrain").onclick = () => runDemo("MilkEgg", "MilkFish", "Giga Drain");
+
+// Init
+syncFighters(true);
+renderCatalog();
+requestAnimationFrame(loop);
+setTimeout(() => triggerMove("Giant Blade"), 300);
+</script>
+</body>
+</html>

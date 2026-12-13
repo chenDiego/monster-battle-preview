@@ -115,7 +115,7 @@
     position: absolute;
     right: 10px;
     bottom: 10px;
-    background: rgba(11, 18, 34, 0.82);
+    background: rgba(11, 18, 34, 0.84);
     border: 1px solid rgba(110, 240, 200, 0.65);
     color: var(--mint);
     border-radius: 999px;
@@ -124,6 +124,69 @@
     font-weight: 700;
     cursor: pointer;
     backdrop-filter: blur(6px);
+  }
+  .stage-fab-group {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    z-index: 4;
+  }
+  .stage-fab-group .stage-replay-fab {
+    position: static;
+  }
+  .stage-mini-fab {
+    display: none;
+    background: rgba(11, 18, 34, 0.84);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .stage-mini-fab.active {
+    border-color: var(--mint);
+    color: var(--mint);
+    background: rgba(17, 54, 48, 0.88);
+  }
+  .cap-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .cap-tag.s90 { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+  .cap-tag.s110 { background: rgba(94, 200, 255, 0.16); color: #93dcff; border: 1px solid rgba(94, 200, 255, 0.45); }
+  .cap-tag.sunlim { background: rgba(110, 240, 200, 0.16); color: var(--mint); border: 1px solid rgba(110, 240, 200, 0.45); }
+  .mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    background: #0b1324;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 3px;
+  }
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .mode-switch button.active {
+    background: rgba(110, 240, 200, 0.18);
+    color: var(--mint);
   }
   .now-playing {
     display: flex;
@@ -460,31 +523,95 @@
 
   /* ===== MOBILE ADAPTATION (< 960px) ===== */
   @media (max-width: 960px) {
-    header { position: static; padding: 10px 12px; }
-    .brand h1 { font-size: 16px; }
-    .brand p { font-size: 11px; }
-    .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .header-actions .btn { font-size: 12px; padding: 7px 6px; min-height: 38px; }
-    .container { padding: 8px 10px calc(28px + env(safe-area-inset-bottom)); }
+    header { position: static; padding: 10px 12px; gap: 8px; }
+    .brand { width: 100%; }
+    .brand h1 { font-size: 15.5px; gap: 6px; }
+    .badge { font-size: 10.5px; padding: 2px 7px; }
+    .brand p { font-size: 11px; line-height: 1.38; margin-top: 3px; }
+    .header-actions { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .header-actions .btn { font-size: 11px; padding: 6px 4px; min-height: 36px; border-radius: 8px; gap: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .container { padding: 8px 10px calc(86px + env(safe-area-inset-bottom)); }
     .stage-shell {
-      position: sticky; top: 0; z-index: 25; padding: 8px;
+      position: sticky; top: 0; z-index: 25; padding: 6px;
       border-radius: 12px; margin-bottom: 10px;
-      background: rgba(16, 25, 45, 0.96); backdrop-filter: blur(8px);
+      background: rgba(12, 20, 38, 0.96); backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
-    .now-playing { padding: 6px 9px; margin-top: 6px; }
-    .now-playing .msg { font-size: 12.5px; }
-    .now-playing .meta { font-size: 10.5px; }
+    .stage-fab-group { right: 6px; bottom: 6px; gap: 5px; }
+    .stage-mini-fab { display: inline-flex; align-items: center; min-height: 30px; }
+    .stage-replay-fab { padding: 5px 10px; font-size: 11.5px; min-height: 30px; }
+    .now-playing { padding: 6px 9px; margin-top: 6px; gap: 4px; }
+    .now-playing .msg { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-playing .meta { font-size: 10.5px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .now-playing .btn { display: none; }
-    .mobile-tabs { display: grid; }
+
+    /* Fixed Bottom App-Style Navigation Bar */
+    .mobile-tabs {
+      display: grid;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      margin: 0;
+      padding: 6px 8px calc(7px + env(safe-area-inset-bottom));
+      background: rgba(10, 16, 32, 0.96);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.48);
+    }
+    .mob-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 2px;
+      min-height: 46px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      gap: 2px;
+    }
+    .mob-tab span:first-child { font-size: 16px; line-height: 1; }
+    .mob-tab.active {
+      background: rgba(110, 240, 200, 0.16);
+      border-color: rgba(110, 240, 200, 0.55);
+      color: var(--mint);
+    }
+
     .grid-main { display: block; }
+    .card { padding: 11px; border-radius: 12px; margin-bottom: 10px; }
+    .card-title { font-size: 13.5px; gap: 6px; margin-bottom: 8px; }
     .tab-pane { display: none; }
     .tab-pane.mob-active { display: block; }
     .fighter-bar, .preset-moves, .pool-grid, .form-row { grid-template-columns: 1fr; }
     .move-grid { grid-template-columns: 1fr; max-height: none; overflow-y: visible; }
-    .stat-bars { grid-template-columns: repeat(3, 1fr); }
-    select, input[type="text"], textarea { font-size: 16px; width: 100%; }
+    .stat-bars { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .s-cell { padding: 5px 4px; }
+    .s-cell .val { font-size: 13px; }
+    .pool-head { align-items: flex-start; gap: 8px; }
+    .pool-avatar { width: 42px; height: 42px; }
+    .pool-name { font-size: 14px; }
+    .pool-mv-row, .move-btn, .mini-move { padding: 10px; }
+
+    /* Horizontal scroll chip strips on mobile (prevent 4-row clutter) */
+    .filter-scroll {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-scroll .chip { flex: 0 0 auto; white-space: nowrap; }
+
+    select, input[type="text"], textarea { font-size: 16px; width: 100%; min-height: 42px; }
     .search-input { width: 100%; }
     .chip, .btn { min-height: 40px; }
+    .mode-switch { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .mode-switch button { min-height: 36px; font-size: 12px; }
+    .toast { bottom: calc(74px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+  }
+  @media (max-width: 400px) {
+    .header-actions { grid-template-columns: repeat(2, 1fr); }
+    .brand h1 { font-size: 14.5px; }
   }
 </style>
 </head>
@@ -511,7 +638,11 @@
   <div class="stage-shell">
     <div class="stage-wrap">
       <canvas id="stage" width="1100" height="480"></canvas>
-      <button class="stage-replay-fab" id="fabReplay">▶ 重播</button>
+      <div class="stage-fab-group">
+        <button class="stage-mini-fab" id="fabSlow">🐢 0.5x</button>
+        <button class="stage-mini-fab" id="fabLoop">🔁 循環</button>
+        <button class="stage-replay-fab" id="fabReplay">▶ 重播</button>
+      </div>
     </div>
     <div class="now-playing">
       <div style="min-width:0;flex:1">
@@ -520,16 +651,16 @@
       </div>
       <button class="btn primary" id="btnReplay">▶ 重播目前動畫</button>
     </div>
-
-    <!-- Mobile 5-Tab Switcher -->
-    <div class="mobile-tabs" id="mobileTabs">
-      <button class="mob-tab active" data-pane="pane-fighter"><span>⚔️</span>出招</button>
-      <button class="mob-tab" data-pane="pane-skillpool"><span>📋</span>技能池</button>
-      <button class="mob-tab" data-pane="pane-sandbox"><span>🎬</span>沙盒</button>
-      <button class="mob-tab" data-pane="pane-catalog"><span>📚</span>67招</button>
-      <button class="mob-tab" data-pane="pane-comments"><span>💬</span>評論<span id="mobCommentCount" style="font-size:9.5px"></span></button>
-    </div>
   </div>
+
+  <!-- Mobile Fixed Bottom 5-Tab Navigation -->
+  <nav class="mobile-tabs" id="mobileTabs" aria-label="手機版主導覽">
+    <button class="mob-tab active" data-pane="pane-fighter"><span>⚔️</span><span>出招</span></button>
+    <button class="mob-tab" data-pane="pane-skillpool"><span>📋</span><span>技能池</span></button>
+    <button class="mob-tab" data-pane="pane-sandbox"><span>🎬</span><span>沙盒</span></button>
+    <button class="mob-tab" data-pane="pane-catalog"><span>📚</span><span>67招</span></button>
+    <button class="mob-tab" data-pane="pane-comments"><span>💬</span><span>評論<span id="mobCommentCount" style="font-size:9.5px"></span></span></button>
+  </nav>
 
   <!-- MAIN CONTENT -->
   <div class="grid-main">
@@ -575,7 +706,13 @@
         <div style="margin-top:12px">
           <div class="ctrl-label">
             <span id="presetHeading">目前出招角色預設 4 招</span>
-            <span style="color:var(--mint)" id="presetHint"></span>
+            <span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <span style="color:var(--mint)" id="presetHint"></span>
+              <span class="mode-switch" id="moveModeSwitch">
+                <button class="active" data-mmode="preset">預設 4 招</button>
+                <button data-mmode="swappable" id="btnSwapPoolMode">可換招池</button>
+              </span>
+            </span>
           </div>
           <div class="preset-moves" id="presetMoves"></div>
         </div>
@@ -606,11 +743,13 @@
         <div class="filter-bar">
           <input type="text" class="search-input" id="moveSearch" placeholder="搜尋招式、使用者、效果…">
           <select id="moveTypeFilter" style="width:auto;min-width:118px"></select>
-          <button class="chip active" data-own="ALL">全部歸屬</button>
-          <button class="chip" data-own="EXCL">★ 專屬 (40)</button>
-          <button class="chip" data-own="COMMON">🌐 通用 (24)</button>
         </div>
-        <div class="filter-bar">
+        <div class="filter-bar filter-scroll">
+          <button class="chip active" data-own="ALL">全部歸屬 (67)</button>
+          <button class="chip" data-own="EXCL">★ 專屬 (40)</button>
+          <button class="chip" data-own="COMMON">🌐 通用 (27)</button>
+        </div>
+        <div class="filter-bar filter-scroll">
           <button class="chip active" data-filter="ALL">全部動畫</button>
           <button class="chip" data-filter="SIGNATURE">專屬演出 (3)</button>
           <button class="chip" data-filter="Ultimate">大招</button>
@@ -654,7 +793,7 @@
           </div>
         </div>
 
-        <div class="filter-bar" style="margin-bottom:10px">
+        <div class="filter-bar filter-scroll" style="margin-bottom:10px">
           <button class="chip active" data-cfilter="ALL">全部 (<span id="allCmtCount">0</span>)</button>
           <button class="chip" data-cfilter="✅ 確認沒問題">✅ 沒問題</button>
           <button class="chip" data-cfilter="🎬 動畫微調建議">🎬 動畫</button>
@@ -672,15 +811,20 @@
       <div class="card-title">🎬 特效沙盒與精選展示</div>
 
       <div class="ctrl-section">
-        <div class="ctrl-label">精選一鍵展示（點按即播華麗演出）</div>
+        <div class="ctrl-label">精選一鍵展示（含最新屬性大招與新招式演出）</div>
         <div class="chip-row">
           <button class="btn" id="demoGiantBlade">⚔️ 張光樂・巨刃斬</button>
+          <button class="btn" id="demoFairyRush">🧚 小奶娃・仙靈強襲</button>
+          <button class="btn" id="demoFoulPlay">😈 王宥斌・欺詐</button>
+          <button class="btn" id="demoStarBurst">✨ 奶粉・星爆衝擊</button>
+          <button class="btn" id="demoHeavyImpact">💥 Sigma・猛力衝擊</button>
           <button class="btn" id="demoHjk">🦵 奶兔・飛膝踢</button>
           <button class="btn" id="demoHjkMiss">💥 奶兔・踢空</button>
           <button class="btn" id="demoDragonDance">🐉 奶魚・龍之舞</button>
           <button class="btn" id="demoVelocity">💨 奶娃・神速</button>
           <button class="btn" id="demoWhiteout">❄️ 奶粉・暴風雪</button>
-          <button class="btn" id="demoFire">🔥 奶狗・閃焰衝鋒</button>
+          <button class="btn" id="demoFire">🔥 日本人・閃焰衝鋒</button>
+          <button class="btn" id="demoFlameRush">🔥 奶狗・烈焰突襲</button>
           <button class="btn" id="demoLeaf">🌿 原住民・飛葉風暴</button>
           <button class="btn" id="demoEarth">🪨 奶豆・大地之力</button>
           <button class="btn" id="demoThunder">⚡ 張奕・伏特替換</button>
@@ -730,7 +874,7 @@
 
       <div class="ctrl-section">
         <div class="ctrl-label">異常狀態常駐粒子（套用於對手）</div>
-        <div class="chip-row" id="statusChips">
+        <div class="chip-row filter-scroll" id="statusChips">
           <button class="chip active" data-status="None">無</button>
           <button class="chip" data-status="Poison">☠️ 中毒</button>
           <button class="chip" data-status="Toxic">🟣 劇毒</button>
@@ -758,7 +902,7 @@ const CLIENT_TOKEN = (() => {
   return tok;
 })();
 const MONSTERS = [{"idx": 1, "id": "MilkBaby", "display": "奶娃", "type": "Normal", "type2": "Steel", "flying": false, "family": "milk", "abilityIds": "gold", "hp": 130, "maxHp": 205, "attack": 100, "defense": 115, "spAtk": 55, "spDef": 90, "speed": 110, "total": 600, "bstCap": "共用上限 90", "ability": "Good as Gold（黃金之軀）", "abilityDesc": "不受變化招式影響", "moves": ["Iron Head", "Bond Strike", "Velocity", "Iron Wall"], "portrait": "assets/portraits/MilkBaby.webp", "matchups": {"w4": ["Fighting"], "w2": ["Fire", "Ground"], "r2": ["Normal", "Grass", "Ice", "Flying", "Psychic", "Bug", "Rock", "Dragon", "Steel", "Fairy"], "r4": [], "imm": ["Poison", "Ghost"]}}, {"idx": 2, "id": "MilkEgg", "display": "奶蛋", "type": "Grass", "type2": "Poison", "flying": false, "family": "milk", "abilityIds": "regenerate", "hp": 95, "maxHp": 170, "attack": 95, "defense": 85, "spAtk": 125, "spDef": 75, "speed": 55, "total": 530, "bstCap": "共用上限 110", "ability": "Regenerate（再生力）", "abilityDesc": "退回隊伍時回復最大生命值的 1/3", "moves": ["Giga Drain", "Sludge Bomb", "Leech Seed", "Bad Poison"], "portrait": "assets/portraits/MilkEgg.png", "matchups": {"w4": [], "w2": ["Fire", "Ice", "Flying", "Psychic"], "r2": ["Water", "Electric", "Fighting", "Fairy"], "r4": ["Grass"], "imm": []}}, {"idx": 3, "id": "LittleMilkBaby", "display": "小奶娃", "type": "Fairy", "type2": "Flying", "flying": true, "family": "milk", "abilityIds": "prankster", "hp": 85, "maxHp": 160, "attack": 70, "defense": 95, "spAtk": 30, "spDef": 60, "speed": 90, "total": 430, "bstCap": "無威力上限", "ability": "Prankster（惡作劇之心）", "abilityDesc": "變化招式優先度加一", "moves": ["Fairy Rush", "Air Slash", "Tailwind", "Roost"], "portrait": "assets/portraits/LittleMilkBaby.png", "matchups": {"w4": [], "w2": ["Electric", "Ice", "Poison", "Rock", "Steel"], "r2": ["Grass", "Dark"], "r4": ["Fighting", "Bug"], "imm": ["Ground", "Dragon"]}}, {"idx": 4, "id": "MilkMouse", "display": "奶鼠", "type": "Normal", "type2": "Ground", "flying": false, "family": "milk", "abilityIds": "technician", "hp": 75, "maxHp": 150, "attack": 75, "defense": 70, "spAtk": 65, "spDef": 75, "speed": 115, "total": 475, "bstCap": "無威力上限", "ability": "Technician（技術高手）", "abilityDesc": "招式威力 60 以下時，威力變為 1.5 倍", "moves": ["Bulldoze", "Double Hit", "Heavy Gallop", "Spikes"], "portrait": "assets/portraits/MilkMouse.png", "matchups": {"w4": [], "w2": ["Water", "Grass", "Ice", "Fighting"], "r2": ["Poison", "Rock"], "r4": [], "imm": ["Electric", "Ghost"]}}, {"idx": 5, "id": "MilkBean", "display": "奶豆", "type": "Grass", "type2": "Ground", "flying": false, "family": "milk", "abilityIds": "leftovers", "hp": 95, "maxHp": 170, "attack": 70, "defense": 75, "spAtk": 95, "spDef": 90, "speed": 60, "total": 485, "bstCap": "無威力上限", "ability": "Leftovers（吃剩的東西）", "abilityDesc": "每回合回復最大生命值的 1/16", "moves": ["Earth Pulse", "Energy Sphere", "Synthesis", "Yawn"], "portrait": "assets/portraits/MilkBean.png", "matchups": {"w4": ["Ice"], "w2": ["Fire", "Flying", "Bug"], "r2": ["Ground", "Rock"], "r4": [], "imm": ["Electric"]}}, {"idx": 6, "id": "MilkDog", "display": "奶狗", "type": "Fire", "type2": "Dark", "flying": false, "family": "milk", "abilityIds": "intimidate", "hp": 90, "maxHp": 165, "attack": 110, "defense": 80, "spAtk": 100, "spDef": 80, "speed": 95, "total": 555, "bstCap": "共用上限 90", "ability": "Intimidate（威嚇）", "abilityDesc": "出場時使對手攻擊下降一階", "moves": ["Flame Rush", "Knock Away", "Parting Words", "Will Flame"], "portrait": "assets/portraits/MilkDog.png", "matchups": {"w4": [], "w2": ["Water", "Fighting", "Ground", "Rock"], "r2": ["Fire", "Grass", "Ice", "Ghost", "Dark", "Steel"], "r4": [], "imm": ["Psychic"]}}, {"idx": 7, "id": "MilkChicken", "display": "奶雞", "type": "Flying", "type2": "Electric", "flying": true, "family": "milk", "abilityIds": "gale_wings", "hp": 90, "maxHp": 165, "attack": 70, "defense": 85, "spAtk": 125, "spDef": 90, "speed": 100, "total": 560, "bstCap": "共用上限 90", "ability": "疾風之翼", "abilityDesc": "滿血時飛行屬性招式優先度加一", "moves": ["Hurricane", "Air Slash", "Thunder Arc", "Roost"], "portrait": "assets/portraits/MilkChicken.png", "matchups": {"w4": [], "w2": ["Ice", "Rock"], "r2": ["Grass", "Fighting", "Flying", "Bug", "Steel"], "r4": [], "imm": ["Ground"]}}, {"idx": 8, "id": "MilkPowder", "display": "奶粉", "type": "Ice", "type2": "Rock", "flying": false, "family": "milk", "abilityIds": "heatproof", "hp": 70, "maxHp": 145, "attack": 60, "defense": 105, "spAtk": 120, "spDef": 80, "speed": 70, "total": 505, "bstCap": "無威力上限", "ability": "耐熱", "abilityDesc": "受到火屬性招式時，威力減半", "moves": ["Ice Ray", "Whiteout", "Gem Beam", "Hidden Rocks"], "portrait": "assets/portraits/MilkPowder.png", "matchups": {"w4": ["Fighting", "Steel"], "w2": ["Water", "Grass", "Ground", "Rock"], "r2": ["Normal", "Ice", "Poison", "Flying"], "r4": [], "imm": []}}, {"idx": 9, "id": "MilkCat", "display": "奶貓", "type": "Psychic", "type2": "Fighting", "flying": false, "family": "milk", "abilityIds": "charm", "hp": 95, "maxHp": 170, "attack": 115, "defense": 90, "spAtk": 80, "spDef": 90, "speed": 60, "total": 530, "bstCap": "共用上限 110", "ability": "撒嬌", "abilityDesc": "出場時使對手特攻下降一階", "moves": ["Mind Headbutt", "Siphon Punch", "Opening Clap", "Bulk Up"], "portrait": "assets/portraits/MilkCat.png", "matchups": {"w4": [], "w2": ["Flying", "Ghost", "Fairy"], "r2": ["Fighting", "Rock"], "r4": [], "imm": []}}, {"idx": 10, "id": "MilkPile", "display": "奶屎", "type": "Poison", "type2": "Ground", "flying": false, "family": "milk", "abilityIds": "revive_guang_le", "hp": 50, "maxHp": 125, "attack": 60, "defense": 150, "spAtk": 50, "spDef": 140, "speed": 35, "total": 485, "bstCap": "無威力上限", "ability": "張光樂", "abilityDesc": "瀕死時能復活隊伍中的張光樂", "moves": ["Bad Poison", "Earth Pulse", "Recover", "Parting Gift"], "portrait": "assets/portraits/MilkPile.png", "matchups": {"w4": [], "w2": ["Water", "Ice", "Ground", "Psychic"], "r2": ["Fighting", "Bug", "Rock", "Fairy"], "r4": ["Poison"], "imm": ["Electric"]}}, {"idx": 11, "id": "SoyMilk", "display": "豆奶", "type": "Water", "type2": "Fairy", "flying": false, "family": "milk", "abilityIds": "cute_charm", "hp": 60, "maxHp": 135, "attack": 65, "defense": 65, "spAtk": 125, "spDef": 115, "speed": 80, "total": 510, "bstCap": "共用上限 110", "ability": "迷人之軀", "abilityDesc": "被接觸招式命中時，攻擊方有 1/3 機率陷入著迷", "moves": ["Tidal Sweep", "Moon Power", "Ice Ray", "Rain Call"], "portrait": "assets/portraits/SoyMilk.png", "matchups": {"w4": [], "w2": ["Electric", "Grass", "Poison"], "r2": ["Fire", "Water", "Ice", "Fighting", "Bug", "Dark"], "r4": [], "imm": ["Dragon"]}}, {"idx": 12, "id": "MilkRabbit", "display": "奶兔", "type": "Fighting", "type2": "Dark", "flying": false, "family": "milk", "abilityIds": "libero", "hp": 80, "maxHp": 155, "attack": 115, "defense": 75, "spAtk": 65, "spDef": 75, "speed": 120, "total": 530, "bstCap": "共用上限 110", "ability": "自由者", "abilityDesc": "使出招式時變為該招式的屬性", "moves": ["High Jump Kick", "Ambush", "Knock Away", "Bulk Up"], "portrait": "assets/portraits/MilkRabbit.png", "matchups": {"w4": ["Fairy"], "w2": ["Fighting", "Flying"], "r2": ["Rock", "Ghost"], "r4": ["Dark"], "imm": ["Psychic"]}}, {"idx": 13, "id": "MilkFish", "display": "奶魚", "type": "Water", "type2": "Dragon", "flying": false, "family": "milk", "abilityIds": "adaptability", "hp": 120, "maxHp": 195, "attack": 115, "defense": 65, "spAtk": 80, "spDef": 75, "speed": 75, "total": 530, "bstCap": "共用上限 110", "ability": "適應力", "abilityDesc": "屬性一致加成變為 2 倍", "moves": ["Liquidation", "Dragon Rampage", "Water Dash", "Dragon Dance"], "portrait": "assets/portraits/MilkFish.png", "matchups": {"w4": [], "w2": ["Dragon", "Fairy"], "r2": ["Steel"], "r4": ["Fire", "Water"], "imm": []}}, {"idx": 14, "id": "MilkTea", "display": "奶茶", "type": "Water", "type2": "Ghost", "flying": false, "family": "milk", "abilityIds": "swift_swim", "hp": 80, "maxHp": 155, "attack": 70, "defense": 70, "spAtk": 90, "spDef": 100, "speed": 70, "total": 480, "bstCap": "無威力上限", "ability": "悠遊自如", "abilityDesc": "雨天速度變為兩倍", "moves": ["Water Cannon", "Shadow Sphere", "Rain Call", "Destiny Link"], "portrait": "assets/portraits/MilkTea.png", "matchups": {"w4": [], "w2": ["Electric", "Grass", "Ghost", "Dark"], "r2": ["Fire", "Water", "Ice", "Poison", "Bug", "Steel"], "r4": [], "imm": ["Normal", "Fighting"]}}, {"idx": 15, "id": "MilkBottle", "display": "奶瓶", "type": "Steel", "type2": "", "flying": false, "family": "milk", "abilityIds": "stamina", "hp": 70, "maxHp": 145, "attack": 65, "defense": 140, "spAtk": 65, "spDef": 140, "speed": 40, "total": 520, "bstCap": "共用上限 110", "ability": "持久力", "abilityDesc": "受到攻擊時防禦上升一階", "moves": ["Body Press", "Iron Head", "Iron Wall", "Guard"], "portrait": "assets/portraits/MilkBottle.png", "matchups": {"w4": [], "w2": ["Fire", "Fighting", "Ground"], "r2": ["Normal", "Grass", "Ice", "Flying", "Psychic", "Bug", "Rock", "Dragon", "Steel", "Fairy"], "r4": [], "imm": ["Poison"]}}, {"idx": 16, "id": "SigmaMilkBaby", "display": "Sigma奶娃", "type": "Fighting", "type2": "Steel", "flying": false, "family": "milk", "abilityIds": "iron_fist", "hp": 105, "maxHp": 180, "attack": 140, "defense": 95, "spAtk": 55, "spDef": 65, "speed": 45, "total": 505, "bstCap": "無威力上限", "ability": "鐵拳", "abilityDesc": "接觸招式威力變為 1.3 倍", "moves": ["Siphon Punch", "Close Combat", "Bullet Fist", "Sword Dance"], "portrait": "assets/portraits/SigmaMilkBaby.png", "matchups": {"w4": [], "w2": ["Fire", "Fighting", "Ground"], "r2": ["Normal", "Grass", "Ice", "Dragon", "Dark", "Steel"], "r4": ["Bug", "Rock"], "imm": ["Poison"]}}, {"idx": 17, "id": "ZhangGuangLe", "display": "張光樂", "type": "Steel", "type2": "Fairy", "flying": false, "family": "humanoid", "abilityIds": "hesitate", "hp": 100, "maxHp": 175, "attack": 100, "defense": 100, "spAtk": 100, "spDef": 100, "speed": 100, "total": 600, "bstCap": "共用上限 90", "ability": "馬子狗", "abilityDesc": "出招時有 1/4 機率無法出招", "moves": ["Giant Blade", "Play Rough", "Coax", "Recover"], "portrait": "", "matchups": {"w4": [], "w2": ["Fire", "Ground"], "r2": ["Normal", "Grass", "Ice", "Flying", "Psychic", "Rock", "Dark", "Fairy"], "r4": ["Bug"], "imm": ["Poison", "Dragon"]}}, {"idx": 18, "id": "JapanPerson", "display": "日本人", "type": "Fire", "type2": "Fighting", "flying": false, "family": "humanoid", "abilityIds": "low_hp rivalry", "hp": 90, "maxHp": 165, "attack": 110, "defense": 70, "spAtk": 70, "spDef": 70, "speed": 120, "total": 530, "bstCap": "共用上限 110", "ability": "不及格 ＋ 血統之力", "abilityDesc": "生命值降到 60 以下時速度上升一階；對原住民的傷害變為 1.2 倍", "moves": ["Blazing Charge", "Close Combat", "Siphon Punch", "Endure"], "portrait": "", "matchups": {"w4": [], "w2": ["Water", "Ground", "Flying", "Psychic"], "r2": ["Fire", "Grass", "Ice", "Dark", "Steel"], "r4": ["Bug"], "imm": []}}, {"idx": 19, "id": "IndigenousPerson", "display": "原住民", "type": "Grass", "type2": "Rock", "flying": false, "family": "humanoid", "abilityIds": "gamble rivalry", "hp": 90, "maxHp": 165, "attack": 70, "defense": 70, "spAtk": 110, "spDef": 70, "speed": 120, "total": 530, "bstCap": "共用上限 110", "ability": "賭狗 ＋ 血統之力", "abilityDesc": "出招時各有 1/2 機率使威力變為 2/3 或 1.5 倍；對漢人角色的傷害變為 1.2 倍", "moves": ["Leaf Tempest", "Energy Sphere", "Gem Beam", "Synthesis"], "portrait": "", "matchups": {"w4": [], "w2": ["Ice", "Fighting", "Bug", "Steel"], "r2": ["Normal", "Electric"], "r4": [], "imm": []}}, {"idx": 20, "id": "WangYouBin", "display": "王宥斌", "type": "Water", "type2": "Dark", "flying": false, "family": "humanoid", "abilityIds": "attraction_speed rivalry", "hp": 90, "maxHp": 165, "attack": 70, "defense": 110, "spAtk": 70, "spDef": 70, "speed": 120, "total": 530, "bstCap": "共用上限 110", "ability": "色之力 ＋ 血統之力", "abilityDesc": "遇到人形角色時速度上升一階，遇到奶系列時速度下降一階；對日本人的傷害變為 1.2 倍", "moves": ["Liquidation", "Foul Play", "Water Dash", "Taunt"], "portrait": "", "matchups": {"w4": [], "w2": ["Electric", "Grass", "Fighting", "Bug", "Fairy"], "r2": ["Fire", "Water", "Ice", "Ghost", "Dark", "Steel"], "r4": [], "imm": ["Psychic"]}}, {"idx": 21, "id": "ZhangYi", "display": "張奕", "type": "Electric", "type2": "Flying", "flying": true, "family": "humanoid", "abilityIds": "electric_surge", "hp": 60, "maxHp": 135, "attack": 100, "defense": 90, "spAtk": 70, "spDef": 100, "speed": 110, "total": 530, "bstCap": "共用上限 110", "ability": "電氣製造者", "abilityDesc": "出場時開啟電氣場地", "moves": ["Wild Volt", "Brave Dive", "Volt Relay", "Thunder Wave"], "portrait": "", "matchups": {"w4": [], "w2": ["Ice", "Rock"], "r2": ["Grass", "Fighting", "Flying", "Bug", "Steel"], "r4": [], "imm": ["Ground"]}}];
-const MOVES = [{"idx": 1, "id": "Velocity", "display": "神速", "type": "Normal", "category": "attack", "style": "physical", "power": 65, "accuracy": 100, "priority": 2, "contact": true, "effects": "", "desc": "優先度 +2", "exclusiveTo": "MilkBaby", "exclusiveOwner": "奶娃", "bstRule": "", "users": ["奶娃"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 2, "id": "Bond Strike", "display": "報恩", "type": "Normal", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "固定威力一般系物攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 3, "id": "Double Hit", "display": "二連擊", "type": "Normal", "category": "attack", "style": "physical", "power": 60, "accuracy": 95, "priority": 0, "contact": true, "effects": "double", "desc": "連續打擊兩次（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 4, "id": "Guard", "display": "守住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "guard", "desc": "本回合抵擋對手招式；連續使用時成功率遞減", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶瓶"], "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 5, "id": "Yawn", "display": "哈欠", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "yawn", "desc": "對手若留場，在下一回合結束時睡眠", "exclusiveTo": "MilkBean", "exclusiveOwner": "奶豆", "bstRule": "", "users": ["奶豆"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 6, "id": "Recover", "display": "自我再生", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "recover", "desc": "回復一半最大生命值", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶屎", "張光樂"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 7, "id": "Sword Dance", "display": "劍舞", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:2", "desc": "物攻提高兩階", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "bstRule": "", "users": ["Sigma奶娃"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 8, "id": "Endure", "display": "挺住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "endure", "desc": "本回合招式傷害最多讓自己剩下 1 點生命值", "exclusiveTo": "JapanPerson", "exclusiveOwner": "日本人", "bstRule": "", "users": ["日本人"], "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 9, "id": "Blazing Charge", "display": "閃焰衝鋒", "type": "Fire", "category": "attack", "style": "physical", "power": 110, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3;burn:10", "desc": "反傷為實際傷害的 1/3，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["日本人"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層紅金炎龍彗星尾流＋星爆炎環＋震屏"}, {"idx": 10, "id": "Will Flame", "display": "鬼火", "type": "Fire", "category": "status", "style": "", "power": 0, "accuracy": 85, "priority": 0, "contact": false, "effects": "burn:100", "desc": "灼傷對手", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 11, "id": "Water Cannon", "display": "水炮", "type": "Water", "category": "attack", "style": "special", "power": 120, "accuracy": 80, "priority": 0, "contact": false, "effects": "", "desc": "高威力水系特攻", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋雙核高壓水砲光束＋5層白沫浪環＋星爆大爆裂＋震屏"}, {"idx": 12, "id": "Tidal Sweep", "display": "衝浪", "type": "Water", "category": "attack", "style": "special", "power": 44, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "穩定高威力水系特攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→5層滾湧白沫水波弧→水爆星環"}, {"idx": 13, "id": "Liquidation", "display": "水流裂破", "type": "Water", "category": "attack", "style": "physical", "power": 68, "accuracy": 100, "priority": 0, "contact": true, "effects": "target_defense:-1:20", "desc": "20% 降低物防一階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶魚", "王宥斌"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→水色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 14, "id": "Water Dash", "display": "水流噴射", "type": "Water", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶魚", "王宥斌"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 15, "id": "Rain Call", "display": "求雨", "type": "Water", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rain", "desc": "下雨 5 回合，水系增強、火系減弱", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶", "奶茶"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐斜雨＋藍濾鏡）"}, {"idx": 16, "id": "Thunder Arc", "display": "十萬伏特", "type": "Electric", "category": "attack", "style": "special", "power": 45, "accuracy": 100, "priority": 0, "contact": false, "effects": "paralysis:10", "desc": "10% 麻痺", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "bstRule": "", "users": ["奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 17, "id": "Volt Relay", "display": "伏特替換", "type": "Electric", "category": "attack", "style": "special", "power": 70, "accuracy": 100, "priority": 0, "contact": false, "effects": "pivot", "desc": "命中並造成傷害後換上可出戰的後備", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 18, "id": "Wild Volt", "display": "瘋狂伏特", "type": "Electric", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "反傷為實際傷害的 1/4", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→電色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 19, "id": "Thunder Wave", "display": "電磁波", "type": "Electric", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "paralysis:100", "desc": "麻痺對手", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 20, "id": "Leaf Tempest", "display": "飛葉風暴", "type": "Grass", "category": "attack", "style": "special", "power": 155, "accuracy": 90, "priority": 0, "contact": false, "effects": "self_special_attack:-2", "desc": "使用後自身特攻下降 2 階", "exclusiveTo": "IndigenousPerson", "exclusiveOwner": "原住民", "bstRule": "", "users": ["原住民"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋14片高速旋舞翡翠利葉風暴＋星爆大爆裂＋震屏"}, {"idx": 21, "id": "Energy Sphere", "display": "能量球", "type": "Grass", "category": "attack", "style": "special", "power": 88, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶豆", "原住民"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層草色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 22, "id": "Giga Drain", "display": "終極吸取", "type": "Grass", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "drain:2", "desc": "回復實際傷害的一半", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 23, "id": "Leech Seed", "display": "寄生種子", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "seed", "desc": "每回合吸取對手最大生命值的 1/8；草系免疫", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 24, "id": "Synthesis", "display": "光合作用", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "synthesis", "desc": "回復一半生命值，雨天回復四分之一", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶豆", "原住民"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 25, "id": "Ice Ray", "display": "冰凍光束", "type": "Ice", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶粉", "豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層極寒光束＋6枚菱形冰晶→冰爆星環"}, {"idx": 26, "id": "Whiteout", "display": "暴風雪", "type": "Ice", "category": "attack", "style": "special", "power": 235, "accuracy": 75, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "bstRule": "", "users": ["奶粉"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋三層暴雪寒冰光束＋12枚旋飛冰晶＋大爆裂＋震屏"}, {"idx": 27, "id": "Close Combat", "display": "近身戰", "type": "Fighting", "category": "attack", "style": "physical", "power": 92, "accuracy": 100, "priority": 0, "contact": true, "effects": "self_defense:-1;self_special_defense:-1", "desc": "使用後自身防禦與特防各下降 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["Sigma奶娃", "日本人"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 28, "id": "Siphon Punch", "display": "吸取拳", "type": "Fighting", "category": "attack", "style": "physical", "power": 54, "accuracy": 100, "priority": 0, "contact": true, "effects": "drain:2", "desc": "回復實際傷害的 1/2", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶貓", "Sigma奶娃", "日本人"], "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 29, "id": "Opening Clap", "display": "擊掌奇襲", "type": "Fighting", "category": "attack", "style": "physical", "power": 15, "accuracy": 100, "priority": 3, "contact": true, "effects": "opening;flinch:100", "desc": "只限上場首回合，優先度 +3 並使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "bstRule": "", "users": ["奶貓"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 30, "id": "High Jump Kick", "display": "飛膝踢", "type": "Fighting", "category": "attack", "style": "physical", "power": 110, "accuracy": 90, "priority": 0, "contact": true, "effects": "crash", "desc": "未命中或被守住時損失一半最大生命值", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "bstRule": "", "users": ["奶兔"], "animStyle": "HighJumpKick", "animDesc": "專屬：高拋物線跳躍＋3層空中殘影＋10射線星爆（踢空撞地裂痕＋雙紅圈＋震屏）"}, {"idx": 31, "id": "Body Press", "display": "撲擊", "type": "Fighting", "category": "attack", "style": "physical", "power": 34, "accuracy": 100, "priority": 0, "contact": true, "effects": "defense_attack", "desc": "用自身物防計算攻擊", "exclusiveTo": "MilkBottle", "exclusiveOwner": "奶瓶", "bstRule": "", "users": ["奶瓶"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 32, "id": "Bulk Up", "display": "健美", "type": "Fighting", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_defense:1", "desc": "物攻與物防各提升 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶貓", "奶兔"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 33, "id": "Sludge Bomb", "display": "污泥炸彈", "type": "Poison", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "poison:30", "desc": "30% 中毒", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層毒色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 34, "id": "Bad Poison", "display": "劇毒", "type": "Poison", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "toxic:100", "desc": "使對手劇毒；毒系使用時必中", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶蛋", "奶屎"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 35, "id": "Earth Pulse", "display": "大地之力", "type": "Ground", "category": "attack", "style": "special", "power": 102, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["奶豆", "奶屎"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 36, "id": "Heavy Gallop", "display": "十萬馬力", "type": "Ground", "category": "attack", "style": "physical", "power": 175, "accuracy": 95, "priority": 0, "contact": true, "effects": "", "desc": "高威力地面物攻", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 37, "id": "Bulldoze", "display": "重踏", "type": "Ground", "category": "attack", "style": "physical", "power": 60, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_speed:-1", "desc": "降低對手速度一階（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 38, "id": "Spikes", "display": "撒菱", "type": "Ground", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "spikes", "desc": "在對手場地佈下撒菱，最多 3 層", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下銀色尖刺）"}, {"idx": 39, "id": "Brave Dive", "display": "勇鳥猛攻", "type": "Flying", "category": "attack", "style": "physical", "power": 105, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3", "desc": "反傷為實際傷害的 1/3", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→飛行色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 40, "id": "Hurricane", "display": "暴風", "type": "Flying", "category": "attack", "style": "special", "power": 44, "accuracy": 75, "priority": 0, "contact": false, "effects": "rain_hit;confuse:30", "desc": "雨天必中，30% 混亂", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "bstRule": "", "users": ["奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 41, "id": "Air Slash", "display": "空氣斬", "type": "Flying", "category": "attack", "style": "special", "power": 48, "accuracy": 95, "priority": 0, "contact": false, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["小奶娃", "奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 42, "id": "Tailwind", "display": "順風", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "tailwind", "desc": "我方速度翻倍 4 回合", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "bstRule": "", "users": ["小奶娃"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐順風氣流線）"}, {"idx": 43, "id": "Roost", "display": "羽棲", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "roost", "desc": "回復一半生命值，本回合暫失飛行屬性", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["小奶娃", "奶雞"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 44, "id": "Mind Headbutt", "display": "意念頭錘", "type": "Psychic", "category": "attack", "style": "physical", "power": 40, "accuracy": 90, "priority": 0, "contact": true, "effects": "flinch:20", "desc": "20% 使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "bstRule": "", "users": ["奶貓"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→超能力色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 45, "id": "Gem Beam", "display": "力量寶石", "type": "Rock", "category": "attack", "style": "special", "power": 100, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "岩石系特攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["奶粉", "原住民"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層岩石色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 46, "id": "Hidden Rocks", "display": "隱形岩", "type": "Rock", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rocks", "desc": "對手換入時，按岩石屬性相剋造成傷害", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "bstRule": "", "users": ["奶粉"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下浮動岩石）"}, {"idx": 47, "id": "Shadow Sphere", "display": "暗影球", "type": "Ghost", "category": "attack", "style": "special", "power": 98, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:20", "desc": "20% 降低對手特防 1 階", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層幽靈色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 48, "id": "Destiny Link", "display": "同命", "type": "Ghost", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "destiny", "desc": "下次行動前若被對手招式擊倒，對手一同倒下", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 49, "id": "Dragon Rampage", "display": "逆鱗", "type": "Dragon", "category": "attack", "style": "physical", "power": 55, "accuracy": 100, "priority": 0, "contact": true, "effects": "rampage", "desc": "連續攻擊 2～3 回合後陷入混亂", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "bstRule": "", "users": ["奶魚"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→龍色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 50, "id": "Dragon Dance", "display": "龍之舞", "type": "Dragon", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_speed:1", "desc": "物攻與速度各提升 1 階", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "bstRule": "", "users": ["奶魚"], "animStyle": "DragonDance", "animDesc": "專屬：腳下龍紋光環＋青翠白三股螺旋氣流＋10枚上升光晶龍鱗"}, {"idx": 51, "id": "Knock Away", "display": "拍落", "type": "Dark", "category": "attack", "style": "physical", "power": 75, "accuracy": 100, "priority": 0, "contact": true, "effects": "knock", "desc": "對手仍有回復藥時威力 1.5 倍，並打落回復藥", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗", "奶兔"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 52, "id": "Ambush", "display": "突襲", "type": "Dark", "category": "attack", "style": "physical", "power": 62, "accuracy": 100, "priority": 1, "contact": true, "effects": "ambush", "desc": "優先度 +1，只對尚未行動且已選攻擊招式的對手成功", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "bstRule": "", "users": ["奶兔"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 53, "id": "Foul Play", "display": "欺詐", "type": "Dark", "category": "attack", "style": "physical", "power": 170, "accuracy": 100, "priority": 0, "contact": true, "effects": "borrow_attack", "desc": "用對手的物攻計算傷害", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "bstRule": "", "users": ["王宥斌"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層惡色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 54, "id": "Taunt", "display": "挑釁", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "taunt", "desc": "封鎖對手的變化招式 3 回合", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "bstRule": "", "users": ["王宥斌"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 55, "id": "Parting Words", "display": "拋下狠話", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-1;target_special_attack:-1;pivot", "desc": "降低對手雙攻後換上後備", "exclusiveTo": "MilkDog", "exclusiveOwner": "奶狗", "bstRule": "", "users": ["奶狗"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 56, "id": "Parting Gift", "display": "臨別禮物", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2;target_special_attack:-2;self_faint", "desc": "降低對手雙攻，自己倒下", "exclusiveTo": "MilkPile", "exclusiveOwner": "奶屎", "bstRule": "", "users": ["奶屎"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（若張光樂倒下即觸發三層金色聖光柱＋14星芒復活）"}, {"idx": 57, "id": "Iron Head", "display": "鐵頭", "type": "Steel", "category": "attack", "style": "physical", "power": 72, "accuracy": 100, "priority": 0, "contact": true, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃", "奶瓶"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→鋼色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 58, "id": "Bullet Fist", "display": "子彈拳", "type": "Steel", "category": "attack", "style": "physical", "power": 20, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "bstRule": "", "users": ["Sigma奶娃"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 59, "id": "Giant Blade", "display": "巨刃斬", "type": "Steel", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "鋼系高威專屬物攻", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "GiantBlade", "animDesc": "專屬：壓暗＋16道放射速度線＋三段銀金白十字斬＋雙衝擊環＋12金屬火花＋強震屏"}, {"idx": 60, "id": "Iron Wall", "display": "鐵壁", "type": "Steel", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_defense:2", "desc": "物防提升 2 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃", "奶瓶"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 61, "id": "Moon Power", "display": "月亮之力", "type": "Fairy", "category": "attack", "style": "special", "power": 48, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_attack:-1:30", "desc": "30% 降低對手特攻 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層妖精色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 62, "id": "Play Rough", "display": "嬉鬧", "type": "Fairy", "category": "attack", "style": "physical", "power": 90, "accuracy": 90, "priority": 0, "contact": true, "effects": "target_attack:-1:10", "desc": "10% 降低對手物攻 1 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→妖精色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 63, "id": "Coax", "display": "撒嬌", "type": "Fairy", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2", "desc": "降低對手物攻 2 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 64, "id": "Flame Rush", "display": "烈焰突襲", "type": "Fire", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "burn:10", "desc": "穩定火系物攻，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→火色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 65, "id": "Fairy Rush", "display": "仙靈強襲", "type": "Fairy", "category": "attack", "style": "physical", "power": 205, "accuracy": 95, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "小奶娃專屬妖精物攻，反傷為實際傷害的 1/4", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "bstRule": "", "users": ["小奶娃"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層妖精色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 66, "id": "Star Burst", "display": "星爆衝擊", "type": "Normal", "category": "attack", "style": "special", "power": 125, "accuracy": 95, "priority": 0, "contact": false, "effects": "", "desc": "超高威力一般特攻（限種族值 509 以下）", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 509", "users": [], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層一般色高能彗星與衛星光點＋星爆大爆裂＋震屏"}, {"idx": 67, "id": "Heavy Impact", "display": "猛力衝擊", "type": "Normal", "category": "attack", "style": "physical", "power": 125, "accuracy": 95, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "超高威力一般物攻，反傷 1/4（限種族值 509 以下）", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 509", "users": [], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層一般色高能彗星與衛星光點＋星爆大爆裂＋震屏"}];
+const MOVES = [{"idx": 1, "id": "Velocity", "display": "神速", "type": "Normal", "category": "attack", "style": "physical", "power": 65, "accuracy": 100, "priority": 2, "contact": true, "effects": "", "desc": "優先度 +2", "exclusiveTo": "MilkBaby", "exclusiveOwner": "奶娃", "bstRule": "", "users": ["奶娃"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 2, "id": "Bond Strike", "display": "報恩", "type": "Normal", "category": "attack", "style": "physical", "power": 80, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "固定威力一般系物攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 3, "id": "Double Hit", "display": "二連擊", "type": "Normal", "category": "attack", "style": "physical", "power": 60, "accuracy": 95, "priority": 0, "contact": true, "effects": "double", "desc": "連續打擊兩次（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→一般色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 4, "id": "Guard", "display": "守住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "guard", "desc": "本回合抵擋對手招式；連續使用時成功率遞減", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶瓶"], "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 5, "id": "Yawn", "display": "哈欠", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "yawn", "desc": "對手若留場，在下一回合結束時睡眠", "exclusiveTo": "MilkBean", "exclusiveOwner": "奶豆", "bstRule": "", "users": ["奶豆"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 6, "id": "Recover", "display": "自我再生", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "recover", "desc": "回復一半最大生命值", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶屎", "張光樂"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 7, "id": "Sword Dance", "display": "劍舞", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:2", "desc": "物攻提高兩階", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "bstRule": "", "users": ["Sigma奶娃"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 8, "id": "Endure", "display": "挺住", "type": "Normal", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 4, "contact": false, "effects": "endure", "desc": "本回合招式傷害最多讓自己剩下 1 點生命值", "exclusiveTo": "JapanPerson", "exclusiveOwner": "日本人", "bstRule": "", "users": ["日本人"], "animStyle": "Guard", "animDesc": "雙層蜂巢晶格青色六角護盾＋斜向高光掃光"}, {"idx": 9, "id": "Blazing Charge", "display": "閃焰衝鋒", "type": "Fire", "category": "attack", "style": "physical", "power": 110, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3;burn:10", "desc": "反傷為實際傷害的 1/3，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["日本人"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋6層紅金炎龍彗星尾流＋星爆炎環＋震屏"}, {"idx": 10, "id": "Will Flame", "display": "鬼火", "type": "Fire", "category": "status", "style": "", "power": 0, "accuracy": 85, "priority": 0, "contact": false, "effects": "burn:100", "desc": "灼傷對手", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 11, "id": "Water Cannon", "display": "水炮", "type": "Water", "category": "attack", "style": "special", "power": 120, "accuracy": 80, "priority": 0, "contact": false, "effects": "", "desc": "高威力水系特攻", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋雙核高壓水砲光束＋5層白沫浪環＋星爆大爆裂＋震屏"}, {"idx": 12, "id": "Tidal Sweep", "display": "衝浪", "type": "Water", "category": "attack", "style": "special", "power": 44, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "穩定高威力水系特攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→5層滾湧白沫水波弧→水爆星環"}, {"idx": 13, "id": "Liquidation", "display": "水流裂破", "type": "Water", "category": "attack", "style": "physical", "power": 68, "accuracy": 100, "priority": 0, "contact": true, "effects": "target_defense:-1:20", "desc": "20% 降低物防一階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶魚", "王宥斌"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→水色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 14, "id": "Water Dash", "display": "水流噴射", "type": "Water", "category": "attack", "style": "physical", "power": 40, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶魚", "王宥斌"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 15, "id": "Rain Call", "display": "求雨", "type": "Water", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rain", "desc": "下雨 5 回合，水系增強、火系減弱", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶", "奶茶"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐斜雨＋藍濾鏡）"}, {"idx": 16, "id": "Thunder Arc", "display": "十萬伏特", "type": "Electric", "category": "attack", "style": "special", "power": 45, "accuracy": 100, "priority": 0, "contact": false, "effects": "paralysis:10", "desc": "10% 麻痺", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "bstRule": "", "users": ["奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 17, "id": "Volt Relay", "display": "伏特替換", "type": "Electric", "category": "attack", "style": "special", "power": 70, "accuracy": 100, "priority": 0, "contact": false, "effects": "pivot", "desc": "命中並造成傷害後換上可出戰的後備", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層金白主閃電＋青藍分岔電弧→電爆星環"}, {"idx": 18, "id": "Wild Volt", "display": "瘋狂伏特", "type": "Electric", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "反傷為實際傷害的 1/4", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→電色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 19, "id": "Thunder Wave", "display": "電磁波", "type": "Electric", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "paralysis:100", "desc": "麻痺對手", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 20, "id": "Leaf Tempest", "display": "飛葉風暴", "type": "Grass", "category": "attack", "style": "special", "power": 155, "accuracy": 90, "priority": 0, "contact": false, "effects": "self_special_attack:-2", "desc": "使用後自身特攻下降 2 階", "exclusiveTo": "IndigenousPerson", "exclusiveOwner": "原住民", "bstRule": "", "users": ["原住民"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋14片高速旋舞翡翠利葉風暴＋星爆大爆裂＋震屏"}, {"idx": 21, "id": "Energy Sphere", "display": "能量球", "type": "Grass", "category": "attack", "style": "special", "power": 88, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶豆", "原住民"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層草色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 22, "id": "Giga Drain", "display": "終極吸取", "type": "Grass", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "drain:2", "desc": "回復實際傷害的一半", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 23, "id": "Leech Seed", "display": "寄生種子", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "seed", "desc": "每回合吸取對手最大生命值的 1/8；草系免疫", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 24, "id": "Synthesis", "display": "光合作用", "type": "Grass", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "synthesis", "desc": "回復一半生命值，雨天回復四分之一", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶豆", "原住民"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 25, "id": "Ice Ray", "display": "冰凍光束", "type": "Ice", "category": "attack", "style": "special", "power": 75, "accuracy": 100, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶粉", "豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→三層極寒光束＋6枚菱形冰晶→冰爆星環"}, {"idx": 26, "id": "Whiteout", "display": "暴風雪", "type": "Ice", "category": "attack", "style": "special", "power": 235, "accuracy": 75, "priority": 0, "contact": false, "effects": "freeze:10", "desc": "10% 冰凍", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "bstRule": "", "users": ["奶粉"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋三層暴雪寒冰光束＋12枚旋飛冰晶＋大爆裂＋震屏"}, {"idx": 27, "id": "Close Combat", "display": "近身戰", "type": "Fighting", "category": "attack", "style": "physical", "power": 92, "accuracy": 100, "priority": 0, "contact": true, "effects": "self_defense:-1;self_special_defense:-1", "desc": "使用後自身防禦與特防各下降 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["Sigma奶娃", "日本人"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 28, "id": "Siphon Punch", "display": "吸取拳", "type": "Fighting", "category": "attack", "style": "physical", "power": 54, "accuracy": 100, "priority": 0, "contact": true, "effects": "drain:2", "desc": "回復實際傷害的 1/2", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶貓", "Sigma奶娃", "日本人"], "animStyle": "Drain", "animDesc": "受擊波紋＋7顆雙波段S曲線拖尾翡翠光球飛回＋施法者吸收光環"}, {"idx": 29, "id": "Opening Clap", "display": "擊掌奇襲", "type": "Fighting", "category": "attack", "style": "physical", "power": 15, "accuracy": 100, "priority": 3, "contact": true, "effects": "opening;flinch:100", "desc": "只限上場首回合，優先度 +3 並使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "bstRule": "", "users": ["奶貓"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 30, "id": "High Jump Kick", "display": "飛膝踢", "type": "Fighting", "category": "attack", "style": "physical", "power": 110, "accuracy": 90, "priority": 0, "contact": true, "effects": "crash", "desc": "未命中或被守住時損失一半最大生命值", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "bstRule": "", "users": ["奶兔"], "animStyle": "HighJumpKick", "animDesc": "專屬：高拋物線跳躍＋3層空中殘影＋10射線星爆（踢空撞地裂痕＋雙紅圈＋震屏）"}, {"idx": 31, "id": "Body Press", "display": "撲擊", "type": "Fighting", "category": "attack", "style": "physical", "power": 34, "accuracy": 100, "priority": 0, "contact": true, "effects": "defense_attack", "desc": "用自身物防計算攻擊", "exclusiveTo": "MilkBottle", "exclusiveOwner": "奶瓶", "bstRule": "", "users": ["奶瓶"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→格鬥色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 32, "id": "Bulk Up", "display": "健美", "type": "Fighting", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_defense:1", "desc": "物攻與物防各提升 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶貓", "奶兔"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 33, "id": "Sludge Bomb", "display": "污泥炸彈", "type": "Poison", "category": "attack", "style": "special", "power": 90, "accuracy": 100, "priority": 0, "contact": false, "effects": "poison:30", "desc": "30% 中毒", "exclusiveTo": "MilkEgg", "exclusiveOwner": "奶蛋", "bstRule": "", "users": ["奶蛋"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層毒色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 34, "id": "Bad Poison", "display": "劇毒", "type": "Poison", "category": "status", "style": "", "power": 0, "accuracy": 90, "priority": 0, "contact": false, "effects": "toxic:100", "desc": "使對手劇毒；毒系使用時必中", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶蛋", "奶屎"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 35, "id": "Earth Pulse", "display": "大地之力", "type": "Ground", "category": "attack", "style": "special", "power": 102, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:10", "desc": "10% 降低對手特防 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["奶豆", "奶屎"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 36, "id": "Heavy Gallop", "display": "十萬馬力", "type": "Ground", "category": "attack", "style": "physical", "power": 175, "accuracy": 95, "priority": 0, "contact": true, "effects": "", "desc": "高威力地面物攻", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 37, "id": "Bulldoze", "display": "重踏", "type": "Ground", "category": "attack", "style": "physical", "power": 60, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_speed:-1", "desc": "降低對手速度一階（觸發技術高手）", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋地裂衝擊波＋5道竄升熔岩土柱＋星爆大爆裂＋震屏"}, {"idx": 38, "id": "Spikes", "display": "撒菱", "type": "Ground", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "spikes", "desc": "在對手場地佈下撒菱，最多 3 層", "exclusiveTo": "MilkMouse", "exclusiveOwner": "奶鼠", "bstRule": "", "users": ["奶鼠"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下銀色尖刺）"}, {"idx": 39, "id": "Brave Dive", "display": "勇鳥猛攻", "type": "Flying", "category": "attack", "style": "physical", "power": 105, "accuracy": 100, "priority": 0, "contact": true, "effects": "recoil:3", "desc": "反傷為實際傷害的 1/3", "exclusiveTo": "ZhangYi", "exclusiveOwner": "張奕", "bstRule": "", "users": ["張奕"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→飛行色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 40, "id": "Hurricane", "display": "暴風", "type": "Flying", "category": "attack", "style": "special", "power": 44, "accuracy": 75, "priority": 0, "contact": false, "effects": "rain_hit;confuse:30", "desc": "雨天必中，30% 混亂", "exclusiveTo": "MilkChicken", "exclusiveOwner": "奶雞", "bstRule": "", "users": ["奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 41, "id": "Air Slash", "display": "空氣斬", "type": "Flying", "category": "attack", "style": "special", "power": 48, "accuracy": 95, "priority": 0, "contact": false, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["小奶娃", "奶雞"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層飛行色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 42, "id": "Tailwind", "display": "順風", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "tailwind", "desc": "我方速度翻倍 4 回合", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "bstRule": "", "users": ["小奶娃"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭（另啟常駐順風氣流線）"}, {"idx": 43, "id": "Roost", "display": "羽棲", "type": "Flying", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "roost", "desc": "回復一半生命值，本回合暫失飛行屬性", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["小奶娃", "奶雞"], "animStyle": "Heal", "animDesc": "柔光翡翠圓頂＋雙層上升波紋環＋10顆搖曳上升 ✚／✦ 星光"}, {"idx": 44, "id": "Mind Headbutt", "display": "意念頭錘", "type": "Psychic", "category": "attack", "style": "physical", "power": 40, "accuracy": 90, "priority": 0, "contact": true, "effects": "flinch:20", "desc": "20% 使尚未行動的對手畏縮", "exclusiveTo": "MilkCat", "exclusiveOwner": "奶貓", "bstRule": "", "users": ["奶貓"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→超能力色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 45, "id": "Gem Beam", "display": "力量寶石", "type": "Rock", "category": "attack", "style": "special", "power": 100, "accuracy": 100, "priority": 0, "contact": false, "effects": "", "desc": "岩石系特攻", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 549", "users": ["奶粉", "原住民"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層岩石色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 46, "id": "Hidden Rocks", "display": "隱形岩", "type": "Rock", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "rocks", "desc": "對手換入時，按岩石屬性相剋造成傷害", "exclusiveTo": "MilkPowder", "exclusiveOwner": "奶粉", "bstRule": "", "users": ["奶粉"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（另附對手腳下浮動岩石）"}, {"idx": 47, "id": "Shadow Sphere", "display": "暗影球", "type": "Ghost", "category": "attack", "style": "special", "power": 98, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_defense:-1:20", "desc": "20% 降低對手特防 1 階", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層幽靈色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 48, "id": "Destiny Link", "display": "同命", "type": "Ghost", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "destiny", "desc": "下次行動前若被對手招式擊倒，對手一同倒下", "exclusiveTo": "MilkTea", "exclusiveOwner": "奶茶", "bstRule": "", "users": ["奶茶"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 49, "id": "Dragon Rampage", "display": "逆鱗", "type": "Dragon", "category": "attack", "style": "physical", "power": 55, "accuracy": 100, "priority": 0, "contact": true, "effects": "rampage", "desc": "連續攻擊 2～3 回合後陷入混亂", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "bstRule": "", "users": ["奶魚"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→龍色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 50, "id": "Dragon Dance", "display": "龍之舞", "type": "Dragon", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_attack:1;self_speed:1", "desc": "物攻與速度各提升 1 階", "exclusiveTo": "MilkFish", "exclusiveOwner": "奶魚", "bstRule": "", "users": ["奶魚"], "animStyle": "DragonDance", "animDesc": "專屬：腳下龍紋光環＋青翠白三股螺旋氣流＋10枚上升光晶龍鱗"}, {"idx": 51, "id": "Knock Away", "display": "拍落", "type": "Dark", "category": "attack", "style": "physical", "power": 75, "accuracy": 100, "priority": 0, "contact": true, "effects": "knock", "desc": "對手仍有回復藥時威力 1.5 倍，並打落回復藥", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗", "奶兔"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→惡色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 52, "id": "Ambush", "display": "突襲", "type": "Dark", "category": "attack", "style": "physical", "power": 62, "accuracy": 100, "priority": 1, "contact": true, "effects": "ambush", "desc": "優先度 +1，只對尚未行動且已選攻擊招式的對手成功", "exclusiveTo": "MilkRabbit", "exclusiveOwner": "奶兔", "bstRule": "", "users": ["奶兔"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 53, "id": "Foul Play", "display": "欺詐", "type": "Dark", "category": "attack", "style": "physical", "power": 170, "accuracy": 100, "priority": 0, "contact": true, "effects": "borrow_attack", "desc": "用對手的物攻計算傷害", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "bstRule": "", "users": ["王宥斌"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋暗紫裂空黑洞漩渦＋4道紫黑暗影爪斬＋暗能大爆裂＋震屏"}, {"idx": 54, "id": "Taunt", "display": "挑釁", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "taunt", "desc": "封鎖對手的變化招式 3 回合", "exclusiveTo": "WangYouBin", "exclusiveOwner": "王宥斌", "bstRule": "", "users": ["王宥斌"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 55, "id": "Parting Words", "display": "拋下狠話", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-1;target_special_attack:-1;pivot", "desc": "降低對手雙攻後換上後備", "exclusiveTo": "MilkDog", "exclusiveOwner": "奶狗", "bstRule": "", "users": ["奶狗"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 56, "id": "Parting Gift", "display": "臨別禮物", "type": "Dark", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2;target_special_attack:-2;self_faint", "desc": "降低對手雙攻，自己倒下", "exclusiveTo": "MilkPile", "exclusiveOwner": "奶屎", "bstRule": "", "users": ["奶屎"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭（若張光樂倒下即觸發三層金色聖光柱＋14星芒復活）"}, {"idx": 57, "id": "Iron Head", "display": "鐵頭", "type": "Steel", "category": "attack", "style": "physical", "power": 72, "accuracy": 100, "priority": 0, "contact": true, "effects": "flinch:30", "desc": "30% 使尚未行動的對手畏縮", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃", "奶瓶"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→鋼色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 58, "id": "Bullet Fist", "display": "子彈拳", "type": "Steel", "category": "attack", "style": "physical", "power": 20, "accuracy": 100, "priority": 1, "contact": true, "effects": "", "desc": "優先度 +1", "exclusiveTo": "SigmaMilkBaby", "exclusiveOwner": "Sigma奶娃", "bstRule": "", "users": ["Sigma奶娃"], "animStyle": "Priority", "animDesc": "4層極速殘影＋9道橫向速度線＋音爆音錐環＋星爆雙衝擊環"}, {"idx": 59, "id": "Giant Blade", "display": "巨刃斬", "type": "Steel", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "", "desc": "鋼系高威專屬物攻", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "GiantBlade", "animDesc": "專屬：壓暗＋16道放射速度線＋三段銀金白十字斬＋雙衝擊環＋12金屬火花＋強震屏"}, {"idx": 60, "id": "Iron Wall", "display": "鐵壁", "type": "Steel", "category": "status", "style": "", "power": 0, "accuracy": 0, "priority": 0, "contact": false, "effects": "self_defense:2", "desc": "物防提升 2 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶娃", "奶瓶"], "animStyle": "Buff", "animDesc": "腳下翡翠法陣＋5道翠金上升光柱與 ▲ 箭頭"}, {"idx": 61, "id": "Moon Power", "display": "月亮之力", "type": "Fairy", "category": "attack", "style": "special", "power": 48, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_special_attack:-1:30", "desc": "30% 降低對手特攻 1 階", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["豆奶"], "animStyle": "Ranged", "animDesc": "聚能吸光→6層妖精色彗星拖尾與雙衛星光點→星爆環＋8火花"}, {"idx": 62, "id": "Play Rough", "display": "嬉鬧", "type": "Fairy", "category": "attack", "style": "physical", "power": 90, "accuracy": 90, "priority": 0, "contact": true, "effects": "target_attack:-1:10", "desc": "10% 降低對手物攻 1 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→妖精色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 63, "id": "Coax", "display": "撒嬌", "type": "Fairy", "category": "status", "style": "", "power": 0, "accuracy": 100, "priority": 0, "contact": false, "effects": "target_attack:-2", "desc": "降低對手物攻 2 階", "exclusiveTo": "ZhangGuangLe", "exclusiveOwner": "張光樂", "bstRule": "", "users": ["張光樂"], "animStyle": "Debuff", "animDesc": "3層收縮紅紫壓迫波紋＋5個交錯下墜 ▼ 箭頭"}, {"idx": 64, "id": "Flame Rush", "display": "烈焰突襲", "type": "Fire", "category": "attack", "style": "physical", "power": 90, "accuracy": 100, "priority": 0, "contact": true, "effects": "burn:10", "desc": "穩定火系物攻，10% 灼傷", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "全角色可換入", "users": ["奶狗"], "animStyle": "Contact", "animDesc": "蓄力光環＋動能拖影帶→拉伸衝撞→火色雙衝擊環＋10射線星爆＋8火花"}, {"idx": 65, "id": "Fairy Rush", "display": "仙靈強襲", "type": "Fairy", "category": "attack", "style": "physical", "power": 205, "accuracy": 95, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "小奶娃專屬妖精物攻，反傷為實際傷害的 1/4", "exclusiveTo": "LittleMilkBaby", "exclusiveOwner": "小奶娃", "bstRule": "", "users": ["小奶娃"], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋10顆粉金流星雨與 ✦ 星芒＋旋轉八芒星光陣＋夢幻粉白大星爆＋震屏"}, {"idx": 66, "id": "Star Burst", "display": "星爆衝擊", "type": "Normal", "category": "attack", "style": "special", "power": 125, "accuracy": 95, "priority": 0, "contact": false, "effects": "", "desc": "超高威力一般特攻（限種族值 509 以下）", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 509", "users": [], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋白金極光超載光束＋3層音爆推進光環＋12射線星爆大爆裂＋震屏"}, {"idx": 67, "id": "Heavy Impact", "display": "猛力衝擊", "type": "Normal", "category": "attack", "style": "physical", "power": 125, "accuracy": 95, "priority": 0, "contact": true, "effects": "recoil:4", "desc": "超高威力一般物攻，反傷 1/4（限種族值 509 以下）", "exclusiveTo": "", "exclusiveOwner": "", "bstRule": "限種族值 ≤ 509", "users": [], "animStyle": "Ultimate", "animDesc": "壓暗聚光＋白金極光超載光束＋3層音爆推進光環＋12射線星爆大爆裂＋震屏"}];
 const MONSTERS_BY_ID = Object.fromEntries(MONSTERS.map(m => [m.id, m]));
 const MOVES_BY_ID = Object.fromEntries(MOVES.map(m => [m.id, m]));
 
@@ -820,6 +964,34 @@ function matchupsHtml(m) {
   if (mp.r2.length) parts.push(`<span class="m-tag r2">×0.5抗：${mp.r2.map(x => TYPE_ZH[x]).join("、")}</span>`);
   return parts.join("");
 }
+function bstCapBadgeHtml(total) {
+  if (total >= 550) return `<span class="cap-tag s90">共用上限 90</span>`;
+  if (total >= 510) return `<span class="cap-tag s110">共用上限 110</span>`;
+  return `<span class="cap-tag sunlim">∞ 無威力上限</span>`;
+}
+function isMoveAllowedForMonster(monster, mv) {
+  if (mv.exclusiveTo && mv.exclusiveTo !== monster.id) return false;
+  if (mv.category === "attack") {
+    const cap = monster.total >= 550 ? 90 : (monster.total >= 510 ? 110 : -1);
+    if (!mv.exclusiveTo && cap > 0 && mv.power > cap) return false;
+    if (mv.exclusiveTo && monster.total >= 550 && mv.power > 90) return false;
+  }
+  return true;
+}
+function allowedMovesForMonster(monster) {
+  const rank = mv => {
+    if (mv.exclusiveTo === monster.id) return 0;
+    if (mv.category === "attack" && (mv.type === monster.type || mv.type === monster.type2)) return 1;
+    if (mv.category === "attack") return 2;
+    return 3;
+  };
+  return MOVES.filter(mv => isMoveAllowedForMonster(monster, mv)).sort((a, b) => {
+    const ra = rank(a), rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (a.power !== b.power) return b.power - a.power;
+    return a.display.localeCompare(b.display, "zh-Hant");
+  });
+}
 function stabBadgeFor(monster, move) {
   if (move.category !== "attack") return "";
   const hasType = monster.type === move.type || monster.type2 === move.type;
@@ -874,6 +1046,7 @@ const state = {
   filter: "ALL",
   moveTypeFilter: "ALL",
   moveOwnFilter: "ALL",
+  moveViewMode: "preset",
   search: "",
   poolSearch: "",
   poolTypeFilter: "ALL",
@@ -942,13 +1115,13 @@ function syncFighters(resetHp = true) {
   }
   const famLabel = f => f === "humanoid" ? "🧑 人形系列" : "🥛 奶系列";
   document.getElementById("oursTypeRow").innerHTML =
-    `${typePillHtml(o.type)} ${o.type2 ? typePillHtml(o.type2) : ""} <span style="font-size:11.5px;color:var(--muted);margin-left:4px">總族值 <b style="color:var(--gold)">${o.total}</b> ・ ${famLabel(o.family)}</span>`;
+    `${typePillHtml(o.type)} ${o.type2 ? typePillHtml(o.type2) : ""} <span style="font-size:11.5px;color:var(--muted);margin-left:4px">種族值 <b style="color:var(--gold)">${o.total}</b></span> ${bstCapBadgeHtml(o.total)} <span style="font-size:11px;color:var(--muted)">${famLabel(o.family)}</span>`;
   document.getElementById("oursStatBars").innerHTML = statBarsHtml(o);
   document.getElementById("oursAbility").textContent = `特性：${o.ability} — ${o.abilityDesc}`;
   document.getElementById("oursMatchups").innerHTML = matchupsHtml(o);
 
   document.getElementById("theirsTypeRow").innerHTML =
-    `${typePillHtml(t.type)} ${t.type2 ? typePillHtml(t.type2) : ""} <span style="font-size:11.5px;color:var(--muted);margin-left:4px">總族值 <b style="color:var(--gold)">${t.total}</b> ・ ${famLabel(t.family)}</span>`;
+    `${typePillHtml(t.type)} ${t.type2 ? typePillHtml(t.type2) : ""} <span style="font-size:11.5px;color:var(--muted);margin-left:4px">種族值 <b style="color:var(--gold)">${t.total}</b></span> ${bstCapBadgeHtml(t.total)} <span style="font-size:11px;color:var(--muted)">${famLabel(t.family)}</span>`;
   document.getElementById("theirsStatBars").innerHTML = statBarsHtml(t);
   document.getElementById("theirsAbility").textContent = `特性：${t.ability} — ${t.abilityDesc}`;
   document.getElementById("theirsMatchups").innerHTML = matchupsHtml(t);
@@ -972,26 +1145,33 @@ function updateReviewUI() {
 
 function renderPresetMoves() {
   const actor = MONSTERS_BY_ID[state.actorIsOurs ? state.oursId : state.theirsId];
-  document.getElementById("presetHeading").textContent =
-    `${state.actorIsOurs ? "我方" : "對手"}【${actor.display}】預設 4 招（點擊即刻播放）`;
+  const allowedList = allowedMovesForMonster(actor);
+  const swapBtn = document.getElementById("btnSwapPoolMode");
+  if (swapBtn) swapBtn.textContent = `可換招池 (${allowedList.length})`;
+  const showingSwap = state.moveViewMode === "swappable";
+  document.getElementById("presetHeading").textContent = showingSwap
+    ? `${state.actorIsOurs ? "我方" : "對手"}【${actor.display}】合法可換招池（共 ${allowedList.length} 招｜已過濾他角專屬與超限招式）`
+    : `${state.actorIsOurs ? "我方" : "對手"}【${actor.display}】預設 4 招（點擊即刻播放）`;
   document.getElementById("presetHint").textContent = actor.flying ? "🪽 飛行漂浮" : "🦶 陸地呼吸";
   const box = document.getElementById("presetMoves");
   box.innerHTML = "";
-  for (const mid of actor.moves) {
-    const mv = MOVES_BY_ID[mid];
+  const movesToShow = showingSwap ? allowedList : actor.moves.map(mid => MOVES_BY_ID[mid]);
+  for (const mv of movesToShow) {
     const btn = document.createElement("button");
     btn.className = "move-btn" + (state.currentMoveId === mv.id ? " playing" : "");
     const catZh = mv.category === "status" ? "變化" : (mv.style === "physical" ? "物攻" : "特攻");
     const prioTxt = mv.priority > 0 ? ` ・ 優先+${mv.priority}` : "";
     const exclHtml = mv.exclusiveTo === actor.id ? `<span class="excl-tag">★專屬</span>` : "";
+    const isDefault = actor.moves.includes(mv.id);
+    const defHtml = showingSwap && isDefault ? `<span class="contact-tag">預設</span>` : "";
     const stabHtml = stabBadgeFor(actor, mv);
     const contactHtml = mv.category === "attack" ? `<span class="contact-tag">${mv.contact ? "接觸" : "非接觸"}</span>` : "";
     const shareTxt = mv.exclusiveTo
       ? `歸屬：★ ${actor.display}專屬限定`
-      : `歸屬：🌐 通用（持有者：${mv.users.join("、")}）`;
+      : `歸屬：🌐 通用（${mv.bstRule || "可換入"}）｜預設：${mv.users.join("、") || "僅換招"}`;
     btn.innerHTML = `
       <div class="move-top">
-        <span class="move-name">${typePillHtml(mv.type)} ${mv.display} <span style="font-size:11px;color:var(--muted);font-weight:400">${mv.id}</span> ${exclHtml} ${stabHtml} ${contactHtml}</span>
+        <span class="move-name">${typePillHtml(mv.type)} ${mv.display} <span style="font-size:11px;color:var(--muted);font-weight:400">${mv.id}</span> ${exclHtml} ${defHtml} ${stabHtml} ${contactHtml}</span>
         <span class="anim-pill">${mv.animStyle}</span>
       </div>
       <div class="move-sub">${catZh} ・ 威 ${mv.power} ・ 命 ${mv.accuracy || "—"}${prioTxt}｜${mv.desc}</div>
@@ -1058,7 +1238,7 @@ function renderSkillPool() {
             <div class="pool-name">#${m.idx} ${escHtml(m.display)} <span class="pool-eng">(${escHtml(m.id)})</span></div>
             <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px">
               ${typePillHtml(m.type)} ${m.type2 ? typePillHtml(m.type2) : ""}
-              <span style="font-size:11px;color:var(--gold);font-weight:700">總 ${m.total}</span> <span class="contact-tag">${escHtml(m.bstCap || "")}</span>
+              <span style="font-size:11px;color:var(--gold);font-weight:700">總 ${m.total}</span> ${bstCapBadgeHtml(m.total)}
               <span style="font-size:10.5px;color:var(--muted)">・${famTxt}${m.flying ? "・🪽飛行" : ""}</span>
             </div>
           </div>
@@ -1946,6 +2126,36 @@ function drawAttackVfx() {
           fillEllipse(startX + (endX - startX) * tp - trR, startY + (endY - startY) * tp + Math.sin(t * 22 + tr) * 10 - trR, trR * 2, trR * 2, tr % 2 === 0 ? 0xff5733 : 0xffb833, 0.72 - tr * 0.08);
         }
         fillEllipse(curX - 34, curY - 34, 68, 68, 0xff7043, 0.95); fillEllipse(curX - 18, curY - 18, 36, 36, 0xfff0a6, 0.98);
+      } else if (ult && a.moveType === "Fairy") {
+        for (let k = 0; k < 10; k++) {
+          const mp = clamp(p * 1.25 - (k % 5) * 0.06, 0, 1);
+          const mx = startX + (endX - startX) * mp + Math.cos(t * 14 + k * 1.1) * 28;
+          const my = startY + (endY - startY) * mp - Math.sin(mp * Math.PI) * 48 + Math.sin(t * 14 + k * 1.7) * 20;
+          const mr = k % 2 === 0 ? 10 : 7;
+          fillEllipse(mx - mr, my - mr, mr * 2, mr * 2, k % 2 === 0 ? 0xff9ad8 : 0xffe8a6, 0.90);
+          drawText(mx - 6, my - 9, "✦", 14, 0xffffff, 0.95, true);
+        }
+        drawStarburst(curX, curY, 10, 56, 8, t * 5.0, 0xffb8e6, 0.95, 3.2);
+        strokeEllipse(curX - 42, curY - 42, 84, 84, 0xffe8a6, 0.85, 2.8);
+      } else if (ult && a.moveType === "Dark") {
+        const vr = 28 + p * 34;
+        fillEllipse(curX - vr * 1.2, curY - vr * 1.2, vr * 2.4, vr * 2.4, 0x1c0d36, 0.78);
+        strokeEllipse(curX - vr, curY - vr, vr * 2, vr * 2, 0xa855f7, 0.92, 3.6);
+        for (let c = 0; c < 4; c++) {
+          const off = (c - 1.5) * 22, sp = 68 * p;
+          drawLine(curX - sp + off, curY - sp * 0.75, curX + sp + off, curY + sp * 0.75, 0xc084fc, 0.88, 6.0);
+          drawLine(curX - sp + off, curY - sp * 0.75, curX + sp + off, curY + sp * 0.75, 0xffffff, 0.92, 2.2);
+        }
+      } else if (ult && a.moveType === "Normal") {
+        drawLine(startX, startY, curX, curY, 0xffdf73, 0.38, 34);
+        drawLine(startX, startY, curX, curY, 0xe2e8f0, 0.90, 18);
+        drawLine(startX, startY, curX, curY, 0xffffff, 0.98, 7);
+        for (let ring = 0; ring < 3; ring++) {
+          const rp = clamp(p - ring * 0.14, 0, 1);
+          const rx = startX + (endX - startX) * rp, ry = startY + (endY - startY) * rp;
+          const rad = 22 + ring * 11;
+          strokeEllipse(rx - rad * 0.55, ry - rad * 1.25, rad * 1.1, rad * 2.5, ring % 2 === 0 ? 0xffdf73 : 0xffffff, 0.85, 3.0);
+        }
       } else {
         for (let tr = 6; tr >= 1; tr--) {
           const tp = Math.max(0, p - tr * 0.055), trR = (ult ? 26 : 18) - tr * 2.3;
@@ -2212,14 +2422,31 @@ document.getElementById("btnSwapDir").onclick = () => {
   document.getElementById("dirLabel").textContent = state.actorIsOurs ? "我方 → 對手" : "對手 → 我方";
   renderPresetMoves();
 };
-document.getElementById("btnLoop").onclick = (e) => {
-  state.loop = !state.loop; e.currentTarget.classList.toggle("active", state.loop);
-  e.currentTarget.textContent = `🔁 循環：${state.loop ? "開" : "關"}`;
-};
-document.getElementById("btnSlow").onclick = (e) => {
-  state.slowMo = !state.slowMo; e.currentTarget.classList.toggle("active", state.slowMo);
-  e.currentTarget.textContent = `🐢 0.5x：${state.slowMo ? "開" : "關"}`;
-};
+function toggleLoop() {
+  state.loop = !state.loop;
+  const b1 = document.getElementById("btnLoop"), b2 = document.getElementById("fabLoop");
+  b1.classList.toggle("active", state.loop);
+  b1.textContent = `🔁 循環：${state.loop ? "開" : "關"}`;
+  if (b2) b2.classList.toggle("active", state.loop);
+}
+function toggleSlow() {
+  state.slowMo = !state.slowMo;
+  const b1 = document.getElementById("btnSlow"), b2 = document.getElementById("fabSlow");
+  b1.classList.toggle("active", state.slowMo);
+  b1.textContent = `🐢 0.5x：${state.slowMo ? "開" : "關"}`;
+  if (b2) b2.classList.toggle("active", state.slowMo);
+}
+document.getElementById("btnLoop").onclick = toggleLoop;
+document.getElementById("fabLoop").onclick = toggleLoop;
+document.getElementById("btnSlow").onclick = toggleSlow;
+document.getElementById("fabSlow").onclick = toggleSlow;
+document.querySelectorAll("#moveModeSwitch button").forEach(btn => {
+  btn.onclick = () => {
+    state.moveViewMode = btn.dataset.mmode;
+    document.querySelectorAll("#moveModeSwitch button").forEach(b => b.classList.toggle("active", b === btn));
+    renderPresetMoves();
+  };
+});
 function replayCurrent() {
   if (state.currentAnim.style === "Revive") triggerEvent("revive");
   else if (state.currentMoveId) triggerMove(state.currentMoveId);
@@ -2315,12 +2542,17 @@ function runDemo(ours, theirs, moveId, opts = {}) {
   triggerMove(moveId);
 }
 document.getElementById("demoGiantBlade").onclick = () => runDemo("ZhangGuangLe", "MilkPowder", "Giant Blade");
+document.getElementById("demoFairyRush").onclick = () => runDemo("LittleMilkBaby", "MilkRabbit", "Fairy Rush", { ultra: true });
+document.getElementById("demoFoulPlay").onclick = () => runDemo("WangYouBin", "SigmaMilkBaby", "Foul Play");
+document.getElementById("demoStarBurst").onclick = () => runDemo("MilkPowder", "MilkEgg", "Star Burst");
+document.getElementById("demoHeavyImpact").onclick = () => runDemo("SigmaMilkBaby", "MilkBaby", "Heavy Impact");
 document.getElementById("demoHjk").onclick = () => runDemo("MilkRabbit", "MilkPowder", "High Jump Kick");
 document.getElementById("demoHjkMiss").onclick = () => runDemo("MilkRabbit", "MilkPowder", "High Jump Kick", { miss: true });
 document.getElementById("demoDragonDance").onclick = () => runDemo("MilkFish", "MilkDog", "Dragon Dance");
 document.getElementById("demoVelocity").onclick = () => runDemo("MilkBaby", "MilkEgg", "Velocity");
 document.getElementById("demoWhiteout").onclick = () => runDemo("MilkPowder", "MilkBean", "Whiteout", { ultra: true });
-document.getElementById("demoFire").onclick = () => runDemo("MilkDog", "MilkEgg", "Blazing Charge");
+document.getElementById("demoFire").onclick = () => runDemo("JapanPerson", "MilkEgg", "Blazing Charge");
+document.getElementById("demoFlameRush").onclick = () => runDemo("MilkDog", "MilkEgg", "Flame Rush");
 document.getElementById("demoLeaf").onclick = () => runDemo("IndigenousPerson", "MilkFish", "Leaf Tempest");
 document.getElementById("demoEarth").onclick = () => runDemo("MilkBean", "MilkPowder", "Earth Pulse");
 document.getElementById("demoThunder").onclick = () => runDemo("ZhangYi", "MilkTea", "Volt Relay");
